@@ -27,15 +27,14 @@ import { type WritableStream } from '../types/io';
 import { CliArgsError, CliError } from '../utils/cli';
 import { findGitRoot, findSourceFiles } from '../utils/fs';
 import { findInGitRepository, getUncommittedGitFiles } from '../utils/git';
-import { getCliCommand, getCliPackageVersion } from '../utils/pkg';
+import { execCommand } from '../utils/exec';
+import { getCliCommand, getCliPackageName, getCliPackageVersion } from '../utils/pkg';
 import { green, indentErrorMessage, log, red } from '../utils/stdio';
 import { Worker, WorkerTaskQueue, type WorkerOptions } from '../utils/worker';
 
 const { versions } = codemods;
 
 const SOURCE_FILE_EXTENSIONS = ['.cjs', '.js', '.mjs', '.jsx', '.ts', '.tsx', '.vue'];
-const LATEST_VERSION = versions[versions.length - 1].version;
-const DEFAULT_TARGET_VERSION = getMinorSemverVersion(getCliPackageVersion()) ?? LATEST_VERSION;
 
 const thisFolder = pathResolve(
   (typeof __dirname !== 'undefined' ? __dirname : '.') ||
@@ -56,9 +55,9 @@ export interface MigrateCommandArgs {
    */
   from: VersionManifest['version'] | null;
   /**
-   * Semver version to migrate to
+   * Semver version to migrate to (null to run all codemods newer than the starting version)
    */
-  to: VersionManifest['version'];
+  to: VersionManifest['version'] | null;
   /**
    * Allow operating on files outside a git repository
    */
@@ -91,6 +90,10 @@ export interface MigrateCommandArgs {
    * The path of the user config to load
    */
   userConfigPath?: string;
+  /**
+   * Skip checking with npm that this CLI is up to date and that the --from and --to versions exist
+   */
+  skipVersionCheck: boolean;
 
   /**
    * INTERNAL: Disable interactive prompts for testing
@@ -109,10 +112,9 @@ Options:
     --from=<version>          AG Grid semver version to migrate from
 
   Optional arguments:
-    --to=<version>            AG Grid semver version to migrate to (defaults to ${green(
-      DEFAULT_TARGET_VERSION,
-      env,
-    )})
+    --to=<version>            AG Grid semver version to migrate to (defaults to running all available codemods)
+    --skip-version-check      Skip checking with npm that this tool is the latest version and that the
+                              --from and --to versions exist (use if npm cannot be contacted)
     --allow-untracked, -u     Allow operating on files outside a git repository
     --allow-dirty, -d         Allow operating on repositories with uncommitted changes in the working tree
     --num-threads             Number of worker threads to spawn (defaults to the number of system cores)
@@ -133,7 +135,7 @@ Options:
 export function parseArgs(args: string[], env: CliEnv): MigrateCommandArgs {
   const options: MigrateCommandArgs = {
     from: null,
-    to: DEFAULT_TARGET_VERSION,
+    to: null,
     allowUntracked: false,
     allowDirty: false,
     numThreads: undefined,
@@ -142,6 +144,7 @@ export function parseArgs(args: string[], env: CliEnv): MigrateCommandArgs {
     help: false,
     input: [],
     userConfigPath: undefined,
+    skipVersionCheck: false,
     nonInteractive: false,
   };
   let arg;
@@ -175,6 +178,10 @@ export function parseArgs(args: string[], env: CliEnv): MigrateCommandArgs {
         options.dryRun = false;
         break;
 
+      case '--skip-version-check':
+        options.skipVersionCheck = true;
+        break;
+
       case '--verbose':
         options.verbose = true;
         break;
@@ -202,23 +209,11 @@ export function parseArgs(args: string[], env: CliEnv): MigrateCommandArgs {
         if (!value || value.startsWith('-')) {
           throw new CliArgsError(`Missing value for ${arg}`, usage(env));
         }
-        if (value === 'latest') {
-          value = LATEST_VERSION;
-        } else {
-          value = semverCoerce(value);
-        }
-        if (!versions.some(({ version }) => version === value)) {
+        value = semverCoerce(value);
+        if (!semver.valid(value)) {
           throw new CliArgsError(
             `Invalid ${arg} migration target version`,
-            `Supported versions:\n\n${versions
-              .map(({ version }) => version)
-              .map(
-                (version) =>
-                  ` - ${green(version, env)}${
-                    version === DEFAULT_TARGET_VERSION ? ' (default)' : ''
-                  }`,
-              )
-              .join('\n')}\n`,
+            'Must be a valid semver version (omit --to to run all available codemods)',
           );
         }
         options.to = value;
@@ -279,7 +274,7 @@ export function parseArgs(args: string[], env: CliEnv): MigrateCommandArgs {
   if (!options.from) {
     throw new CliArgsError(`Missing --from migration starting version`, usage(env));
   }
-  if (semver.gte(options.from, options.to)) {
+  if (options.to && semver.gte(options.from, options.to)) {
     throw new CliArgsError(
       `Invalid --from migration starting version: ${green(options.from, env)}`,
       `Migration starting version must be less than target version (${green(options.to, env)})`,
@@ -305,6 +300,53 @@ function semverCoerce(version: string): string {
   return semver.coerce(version)?.version ?? version;
 }
 
+const SKIP_VERSION_CHECK_HINT = 'To skip this check, run with --skip-version-check';
+
+/**
+ * Check with npm that this CLI is the latest version, and that the --from and --to AG Grid versions
+ * exist. All lookups run in parallel.
+ */
+async function checkVersions(
+  from: string,
+  to: string | null,
+  cwd: string,
+  options: CliOptions,
+): Promise<void> {
+  const runNpmView =
+    options.runNpmView ??
+    (async (command: string) => {
+      // `shell: true` lets Windows resolve `npm` to `npm.cmd`
+      return (await execCommand(command, [], { cwd, shell: true, timeout: 10_000 })).stdout;
+    });
+  const npmView = (spec: string): Promise<string> => {
+    const command = `npm view ${spec} version`;
+    return runNpmView(command).then(
+      (stdout) => stdout.trim(),
+      (error) => {
+        const output = String(error?.stderr || error?.message || error).trim();
+        if (output.includes('E404')) {
+          throw new CliError(`Version ${spec} does not exist`, SKIP_VERSION_CHECK_HINT);
+        }
+        throw new CliError(
+          'Could not contact npm to check versions',
+          `We tried running: ${command}\n\n${output}\n\n${SKIP_VERSION_CHECK_HINT}`,
+        );
+      },
+    );
+  };
+  const [latestCliVersion] = await Promise.all([
+    npmView(`${getCliPackageName()}@latest`),
+    npmView(`ag-grid-community@${from}`),
+    to ? npmView(`ag-grid-community@${to}`) : null,
+  ]);
+  if (semver.lt(getCliPackageVersion(), latestCliVersion)) {
+    throw new CliError(
+      `This version of ${getCliPackageName()} (${getCliPackageVersion()}) is out of date`,
+      `Run the latest version (${latestCliVersion}) with: ${getCliCommand()} migrate ...\n\n${SKIP_VERSION_CHECK_HINT}`,
+    );
+  }
+}
+
 async function migrate(
   args: Omit<MigrateCommandArgs, 'help'>,
   options: CliOptions,
@@ -319,12 +361,17 @@ async function migrate(
     verbose,
     userConfigPath,
     input,
+    skipVersionCheck,
     nonInteractive,
   } = args;
   let { cwd, env, stdio } = options;
   const { stdout, stderr } = stdio;
 
   cwd = resolve(cwd);
+
+  if (!skipVersionCheck && from) {
+    await checkVersions(from, to, cwd, options);
+  }
 
   const gitRoot = await findGitRoot(cwd);
 
@@ -393,11 +440,8 @@ async function migrate(
     }
   }
 
-  const toVersion = versions.find(({ version }) => version === to);
-  if (!toVersion) throw new CliError(`Unknown version: ${green(to, env)}`);
-
-  const toSemver = semver.parse(toVersion.version);
-  if (!toSemver) throw new CliError(`Invalid target semver version: ${green(to, env)}`);
+  // No --to means no upper bound: run every codemod newer than the starting version
+  const toSemver = to ? semver.parse(to) : null;
 
   const fromSemver = from ? semver.parse(from) : null;
   if (!fromSemver) {
@@ -407,19 +451,21 @@ async function migrate(
   const codemodVersions = versions.filter(({ version }) => {
     const versionSemver = semver.parse(version);
     if (!versionSemver) return false;
-    return versionSemver.compare(fromSemver) > 0 && versionSemver.compare(toSemver) <= 0;
+    return (
+      versionSemver.compare(fromSemver) > 0 && (!toSemver || versionSemver.compare(toSemver) <= 0)
+    );
   });
 
-  await log(
-    stderr,
-    `Migrating from version ${green(from || 'null', env)} to version ${green(to, env)}...`,
-  );
+  const toLabel = to ? `version ${green(to, env)}` : 'latest';
+  await log(stderr, `Migrating from version ${green(from || 'null', env)} to ${toLabel}...`);
 
   if (codemodVersions.length === 0) {
-    throw new CliError(
-      `Unable to migrate from version ${green(from || 'null', env)} to version ${green(to, env)}`,
-      'There are no applicable migrations for the specified version range',
+    // No codemods in the range means no changes are required between these versions
+    await log(
+      stderr,
+      `No codemods needed to migrate from version ${green(from || 'null', env)} to ${toLabel}`,
     );
+    return [];
   }
 
   log(
@@ -733,12 +779,6 @@ function getGitSourceFiles(projectRoot: string): Promise<Array<string>> {
       gitRepository: projectRoot,
     },
   );
-}
-
-function getMinorSemverVersion(version: string): string | null {
-  const parsed = semver.parse(version);
-  if (!parsed) return null;
-  return [parsed.major, parsed.minor, 0].join('.');
 }
 
 function getUnifiedDiff(
