@@ -78,7 +78,6 @@
   },
   "types": "./index.d.ts",
   "dependencies": {
-    "@inquirer/prompts": "^7.1.0",
     "@types/jscodeshift": "0.12.0",
     "@typescript-eslint/parser": "7.18.0",
     "eslint": "8.57.0",

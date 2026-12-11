@@ -94,11 +94,36 @@ export interface MigrateCommandArgs {
    * Skip checking with npm that this CLI is up to date and that the --from and --to versions exist
    */
   skipVersionCheck: boolean;
-
   /**
-   * INTERNAL: Disable interactive prompts for testing
+   * Which AG Charts package the project uses, if any (needed by codemods with requiresChartsArgument)
    */
-  nonInteractive?: boolean;
+  charts: ChartsArgument | null;
+}
+
+type ChartsArgument = 'none' | 'community' | 'enterprise';
+
+const CHARTS_ARGUMENT_DESCRIPTIONS: Record<ChartsArgument, string> = {
+  none: "I don't use chart features (Sparklines or Integrated Charts)",
+  community: 'I use chart features, without an AG Charts Enterprise licence',
+  enterprise: 'I use chart features, with an AG Charts Enterprise licence',
+};
+
+const CHARTS_ARGUMENT_VALUES = Object.keys(CHARTS_ARGUMENT_DESCRIPTIONS) as ChartsArgument[];
+
+/** One entry per --charts value, e.g. "  --charts=none        I don't use ..." */
+function chartsArgumentOptions(indent: string): string {
+  const descriptionIndent = `\n${indent}${' '.repeat(21)}`;
+  return CHARTS_ARGUMENT_VALUES.map(
+    (value) =>
+      `${indent}${`--charts=${value}`.padEnd(21)}${CHARTS_ARGUMENT_DESCRIPTIONS[value].replaceAll('\n', descriptionIndent)}`,
+  ).join('\n');
+}
+
+function chartsArgumentVersions(): string {
+  return versions
+    .filter(({ requiresChartsArgument }) => requiresChartsArgument)
+    .map(({ version }) => version)
+    .join(', ');
 }
 
 function usage(env: CliEnv): string {
@@ -113,6 +138,9 @@ Options:
 
   Optional arguments:
     --to=<version>            AG Grid semver version to migrate to (defaults to running all available codemods)
+    --charts=<none|community|enterprise>
+                              Required if migrating across version ${chartsArgumentVersions()}:
+${chartsArgumentOptions(' '.repeat(32))}
     --skip-version-check      Skip checking with npm that this tool is the latest version and that the
                               --from and --to versions exist (use if npm cannot be contacted)
     --allow-untracked, -u     Allow operating on files outside a git repository
@@ -145,7 +173,7 @@ export function parseArgs(args: string[], env: CliEnv): MigrateCommandArgs {
     input: [],
     userConfigPath: undefined,
     skipVersionCheck: false,
-    nonInteractive: false,
+    charts: null,
   };
   let arg;
   while ((arg = args.shift())) {
@@ -248,12 +276,15 @@ export function parseArgs(args: string[], env: CliEnv): MigrateCommandArgs {
         }
         break;
       }
-      case '--non-interactive': {
-        // private option to disable interactive prompts for testing
-        options.nonInteractive = true;
-        console.warn(
-          'The --non-interactive option is deprecated and will be removed in a future release',
-        );
+      case '--charts': {
+        const value = args.shift();
+        if (!CHARTS_ARGUMENT_VALUES.includes(value as ChartsArgument)) {
+          throw new CliArgsError(
+            `Invalid value for ${arg}: ${value}`,
+            `Must be one of:\n\n${chartsArgumentOptions('  ')}`,
+          );
+        }
+        options.charts = value as ChartsArgument;
         break;
       }
 
@@ -362,7 +393,7 @@ async function migrate(
     userConfigPath,
     input,
     skipVersionCheck,
-    nonInteractive,
+    charts,
   } = args;
   let { cwd, env, stdio } = options;
   const { stdout, stderr } = stdio;
@@ -496,29 +527,16 @@ async function migrate(
   // Process the tasks either in-process or via a worker pool
   const isSingleThreaded = numThreads === 0;
 
-  if (!nonInteractive) {
-    // See if any of the codemods have choices that need to be made by the user
-    for (let i = 0; i < codemodVersions.length; i++) {
-      const codemod = codemodVersions[i];
-      const choices = codemod.choices;
-      if (!choices) continue;
-
-      log(
-        stderr,
-        ['', `Codemod for version  ${green(codemod.version, env)} requires user input:`, ''].join(
-          '\n',
-        ),
+  const chartsCodemod = codemodVersions.find((codemod) => codemod.requiresChartsArgument);
+  if (chartsCodemod) {
+    if (!charts) {
+      throw new CliArgsError(
+        'Missing --charts argument',
+        `The codemod for version ${chartsCodemod.version} needs to know whether you use AG Charts. Pass one of:\n\n${chartsArgumentOptions('  ')}`,
       );
-
-      for (let key of Object.keys(choices)) {
-        const choice = choices[key];
-        if (choice) {
-          const answer = await choice();
-          const setAnswers = codemod.setAnswers?.[key] ?? (() => {});
-          setAnswers(answer);
-        }
-      }
     }
+    // Read by the codemods, both in this process and in worker threads (which inherit process.env)
+    process.env.AG_USING_CHARTS = charts;
   }
 
   const codemodPaths = codemodVersions.map(({ codemodPath }) =>

@@ -33,11 +33,13 @@ function captureStream(): { stream: Writable; text: () => string } {
 async function runMigrate(
   args: string[],
   runNpmView = env.cliOptions.runNpmView,
+  charts: string | null = 'community',
 ): Promise<{ stderr: string; error: any }> {
   const stderr = captureStream();
+  const chartsArgs = charts ? [`--charts=${charts}`] : [];
   let error: any;
   try {
-    await cli(['migrate', '--non-interactive', '--num-threads=0', '--allow-untracked', ...args], {
+    await cli(['migrate', ...chartsArgs, '--num-threads=0', '--allow-untracked', ...args], {
       ...env.cliOptions,
       env: { ...env.cliOptions.env, NO_COLOR: '1' },
       stdio: { ...env.cliOptions.stdio, stderr: stderr.stream },
@@ -222,6 +224,43 @@ test(
       throw new Error('npm view must not be called');
     });
     expect(error).toBeUndefined();
+  },
+  env.TIMEOUT,
+);
+
+test(
+  'migrating across a codemod that needs --charts fails before changing files if it is missing',
+  async () => {
+    await env.init();
+    const before = await env.loadTempSrc('file.js');
+    const { error } = await runMigrate(['--from=32'], undefined, null);
+    expect(error?.message).toBe('Missing --charts argument');
+    expect(error?.info).toContain('33.0.0');
+    expect(error?.info).toMatch(/--charts=none +I don't use chart features/);
+    expect(error?.info).toMatch(/--charts=community +I use chart features, without/);
+    expect(error?.info).toMatch(/--charts=enterprise +I use chart features, with an/);
+    expect(await env.loadTempSrc('file.js')).toEqual(before);
+  },
+  env.TIMEOUT,
+);
+
+test(
+  '--charts is not required when no codemod in the range needs it',
+  async () => {
+    await env.init();
+    const { error } = await runMigrate(['--from=34'], undefined, null);
+    expect(error).toBeUndefined();
+  },
+  env.TIMEOUT,
+);
+
+test(
+  'invalid --charts value is rejected',
+  async () => {
+    await env.init();
+    const { error } = await runMigrate(['--from=32'], undefined, 'yes');
+    expect(error?.message).toBe('Invalid value for --charts: yes');
+    expect(error?.info).toMatch(/--charts=none +I don't use chart features/);
   },
   env.TIMEOUT,
 );

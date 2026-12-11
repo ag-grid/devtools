@@ -9,7 +9,7 @@ test(
   async () => {
     await env.init();
     await cli(
-      ['migrate', '--non-interactive', '--num-threads=0', '--allow-untracked', '--from=30.0.0'],
+      ['migrate', '--charts=community', '--num-threads=0', '--allow-untracked', '--from=30.0.0'],
       env.cliOptions,
     );
     expect(await env.loadExpectedSrc('file.vue')).toEqual(await env.loadTempSrc('file.vue'));

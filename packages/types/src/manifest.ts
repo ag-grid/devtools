@@ -3,13 +3,12 @@ export interface PackageManifest {
   versions: Array<VersionManifest>;
 }
 
-export interface VersionManifest<TChoices = any> {
+export interface VersionManifest {
   version: string;
   codemodPath: string;
   transforms: Array<TransformManifest>;
-  /** @inquirer/prompts */
-  choices?: Record<keyof TChoices, () => Promise<any>>;
-  setAnswers?: Record<keyof TChoices, (answer: any) => void>;
+  /** The codemod needs the user's charts setup, supplied with the `--charts` argument */
+  requiresChartsArgument?: boolean;
 }
 
 export interface TransformManifest {
