@@ -28,3 +28,25 @@ test(
   },
   env.TIMEOUT,
 );
+
+test(
+  'cli e2e - gitignore uncommitted is allowed with --list-changed-files (implies --dry-run)',
+  async () => {
+    let error: any;
+    try {
+      await env.init({ gitInit: true });
+
+      await env.writeTempSrc('uncommitted.js', `// uncommitted`);
+      await env.addGitFile('uncommitted.js');
+
+      await cli(['migrate', '--from=30.0.0', '--list-changed-files'], env.cliOptions);
+    } catch (e) {
+      error = e as Error;
+    } finally {
+      await env.removeGitFolder();
+    }
+
+    expect(error).toBeUndefined();
+  },
+  env.TIMEOUT,
+);

@@ -34,7 +34,8 @@ async function runMigrate(
   args: string[],
   runNpmView = env.cliOptions.runNpmView,
   charts: string | null = 'community',
-): Promise<{ stderr: string; error: any }> {
+): Promise<{ stdout: string; stderr: string; error: any }> {
+  const stdout = captureStream();
   const stderr = captureStream();
   const chartsArgs = charts ? [`--charts=${charts}`] : [];
   let error: any;
@@ -42,13 +43,13 @@ async function runMigrate(
     await cli(['migrate', ...chartsArgs, '--num-threads=0', '--allow-untracked', ...args], {
       ...env.cliOptions,
       env: { ...env.cliOptions.env, NO_COLOR: '1' },
-      stdio: { ...env.cliOptions.stdio, stderr: stderr.stream },
+      stdio: { ...env.cliOptions.stdio, stdout: stdout.stream, stderr: stderr.stream },
       runNpmView,
     });
   } catch (e) {
     error = e;
   }
-  return { stderr: stderr.text(), error };
+  return { stdout: stdout.text(), stderr: stderr.text(), error };
 }
 
 function npmError(stderr: string): Error {
@@ -261,6 +262,51 @@ test(
     const { error } = await runMigrate(['--from=32'], undefined, 'yes');
     expect(error?.message).toBe('Invalid value for --charts: yes');
     expect(error?.info).toMatch(/--charts=none +I don't use chart features/);
+  },
+  env.TIMEOUT,
+);
+
+test(
+  '--list-changed-files implies --dry-run and outputs only the paths of changed files',
+  async () => {
+    await env.init();
+    const before = await env.loadTempSrc('file.js');
+    const { stdout, stderr, error } = await runMigrate([
+      '--from=30.0.0',
+      '--list-changed-files',
+      'file.js',
+      '.',
+    ]);
+    expect(error).toBeUndefined();
+    expect(stdout).toBe('file.js\n');
+    expect(stderr).toBe('');
+    expect(await env.loadTempSrc('file.js')).toBe(before);
+  },
+  env.TIMEOUT,
+);
+
+test(
+  '--list-changed-files outputs nothing when no files would change',
+  async () => {
+    await env.init();
+    const { stdout, stderr, error } = await runMigrate([
+      `--from=${newestCodemodVersion}`,
+      '--list-changed-files',
+    ]);
+    expect(error).toBeUndefined();
+    expect(stdout).toBe('');
+    expect(stderr).toBe('');
+  },
+  env.TIMEOUT,
+);
+
+test(
+  '--dry-run defaults --charts to enterprise',
+  async () => {
+    await env.init();
+    const { error } = await runMigrate(['--from=32.0.0', '--dry-run'], undefined, null);
+    expect(error).toBeUndefined();
+    expect(process.env.AG_USING_CHARTS).toBe('enterprise');
   },
   env.TIMEOUT,
 );

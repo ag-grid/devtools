@@ -16,6 +16,7 @@ import { nonNull } from '@ag-grid-devtools/utils';
 import { createFsHelpers } from '@ag-grid-devtools/worker-utils';
 import { createTwoFilesPatch } from 'diff';
 import { cpus } from 'node:os';
+import { Writable } from 'node:stream';
 import { dirname, join, resolve as pathResolve } from 'node:path';
 import semver from 'semver';
 
@@ -74,6 +75,10 @@ export interface MigrateCommandArgs {
    * Show a diff output of the changes that would be made
    */
   dryRun: boolean;
+  /**
+   * Output nothing except the paths of files that would be changed
+   */
+  listChangedFiles: boolean;
   /**
    * Show additional log output
    */
@@ -147,6 +152,9 @@ ${chartsArgumentOptions(' '.repeat(32))}
     --allow-dirty, -d         Allow operating on repositories with uncommitted changes in the working tree
     --num-threads             Number of worker threads to spawn (defaults to the number of system cores)
     --dry-run                 Show a diff output of the changes that would be made
+                              (implies --allow-dirty, and --charts=enterprise unless --charts is given)
+    --list-changed-files      Output nothing except the paths of files that would be changed, one per line
+                              (empty output means no changes are needed; implies --dry-run)
     --config=<file.cjs>       Loads a .cjs or .cts configuration file to customize the codemod behavior.
                               See https://ag-grid.com/javascript-data-grid/codemods/#configuration-file
 
@@ -168,6 +176,7 @@ export function parseArgs(args: string[], env: CliEnv): MigrateCommandArgs {
     allowDirty: false,
     numThreads: undefined,
     dryRun: false,
+    listChangedFiles: false,
     verbose: false,
     help: false,
     input: [],
@@ -204,6 +213,10 @@ export function parseArgs(args: string[], env: CliEnv): MigrateCommandArgs {
         break;
       case '--no-dry-run':
         options.dryRun = false;
+        break;
+
+      case '--list-changed-files':
+        options.listChangedFiles = true;
         break;
 
       case '--skip-version-check':
@@ -302,6 +315,15 @@ export function parseArgs(args: string[], env: CliEnv): MigrateCommandArgs {
   }
 
   if (options.help) return options;
+  if (options.listChangedFiles) {
+    options.dryRun = true;
+  }
+  if (options.dryRun) {
+    // A dry run changes no files, so uncommitted changes don't matter, and enterprise is the
+    // --charts value that makes the most changes
+    options.allowDirty = true;
+    options.charts ??= 'enterprise';
+  }
   if (!options.from) {
     throw new CliArgsError(`Missing --from migration starting version`, usage(env));
   }
@@ -389,6 +411,7 @@ async function migrate(
     allowDirty,
     numThreads,
     dryRun,
+    listChangedFiles,
     verbose,
     userConfigPath,
     input,
@@ -396,7 +419,11 @@ async function migrate(
     charts,
   } = args;
   let { cwd, env, stdio } = options;
-  const { stdout, stderr } = stdio;
+  const { stdout } = stdio;
+  // --list-changed-files discards all log output, leaving only the file names written to stdout
+  const stderr = listChangedFiles
+    ? new Writable({ write: (_chunk, _encoding, done) => done() })
+    : stdio.stderr;
 
   cwd = resolve(cwd);
 
@@ -617,8 +644,13 @@ async function migrate(
   const changedResults = successResults.filter((result) => result.result.updated);
   const unchangedResults = successResults.filter((result) => !result.result.updated);
 
-  // If this is a dry run, generate a unified diff of the changes
-  if (dryRun) {
+  if (listChangedFiles) {
+    const changedPaths = new Set(changedResults.map(({ path }) => relative(cwd, path)));
+    if (changedPaths.size > 0) {
+      await log(stdout, [...changedPaths].join('\n'));
+    }
+  } else if (dryRun) {
+    // If this is a dry run, generate a unified diff of the changes
     const fileDiffs = successResults
       .map((result) => {
         const {
