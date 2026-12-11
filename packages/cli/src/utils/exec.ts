@@ -1,9 +1,9 @@
-import { spawn, type ProcessEnvOptions } from 'node:child_process';
+import { spawn, type SpawnOptions } from 'node:child_process';
 
 export function execCommand(
   command: string,
   args: Array<string>,
-  options?: ProcessEnvOptions,
+  options?: Omit<SpawnOptions, 'stdio'>,
 ): PromiseLike<{ stdout: string; stderr: string }> {
   return new Promise((resolve, reject) => {
     const childProcess = spawn(command, args, {

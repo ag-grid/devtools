@@ -16,6 +16,7 @@ import { nonNull } from '@ag-grid-devtools/utils';
 import { createFsHelpers } from '@ag-grid-devtools/worker-utils';
 import { createTwoFilesPatch } from 'diff';
 import { cpus } from 'node:os';
+import { Writable } from 'node:stream';
 import { dirname, join, resolve as pathResolve } from 'node:path';
 import semver from 'semver';
 
@@ -27,15 +28,14 @@ import { type WritableStream } from '../types/io';
 import { CliArgsError, CliError } from '../utils/cli';
 import { findGitRoot, findSourceFiles } from '../utils/fs';
 import { findInGitRepository, getUncommittedGitFiles } from '../utils/git';
-import { getCliCommand, getCliPackageVersion } from '../utils/pkg';
+import { execCommand } from '../utils/exec';
+import { getCliCommand, getCliPackageName, getCliPackageVersion } from '../utils/pkg';
 import { green, indentErrorMessage, log, red } from '../utils/stdio';
 import { Worker, WorkerTaskQueue, type WorkerOptions } from '../utils/worker';
 
 const { versions } = codemods;
 
 const SOURCE_FILE_EXTENSIONS = ['.cjs', '.js', '.mjs', '.jsx', '.ts', '.tsx', '.vue'];
-const LATEST_VERSION = versions[versions.length - 1].version;
-const DEFAULT_TARGET_VERSION = getMinorSemverVersion(getCliPackageVersion()) ?? LATEST_VERSION;
 
 const thisFolder = pathResolve(
   (typeof __dirname !== 'undefined' ? __dirname : '.') ||
@@ -56,9 +56,9 @@ export interface MigrateCommandArgs {
    */
   from: VersionManifest['version'] | null;
   /**
-   * Semver version to migrate to
+   * Semver version to migrate to (null to run all codemods newer than the starting version)
    */
-  to: VersionManifest['version'];
+  to: VersionManifest['version'] | null;
   /**
    * Allow operating on files outside a git repository
    */
@@ -76,6 +76,10 @@ export interface MigrateCommandArgs {
    */
   dryRun: boolean;
   /**
+   * Output nothing except the paths of files that would be changed
+   */
+  listChangedFiles: boolean;
+  /**
    * Show additional log output
    */
   verbose: boolean;
@@ -91,11 +95,40 @@ export interface MigrateCommandArgs {
    * The path of the user config to load
    */
   userConfigPath?: string;
-
   /**
-   * INTERNAL: Disable interactive prompts for testing
+   * Skip checking with npm that this CLI is up to date and that the --from and --to versions exist
    */
-  nonInteractive?: boolean;
+  skipVersionCheck: boolean;
+  /**
+   * Which AG Charts package the project uses, if any (needed by codemods with requiresChartsArgument)
+   */
+  charts: ChartsArgument | null;
+}
+
+type ChartsArgument = 'none' | 'community' | 'enterprise';
+
+const CHARTS_ARGUMENT_DESCRIPTIONS: Record<ChartsArgument, string> = {
+  none: "I don't use chart features (Sparklines or Integrated Charts)",
+  community: 'I use chart features, without an AG Charts Enterprise licence',
+  enterprise: 'I use chart features, with an AG Charts Enterprise licence',
+};
+
+const CHARTS_ARGUMENT_VALUES = Object.keys(CHARTS_ARGUMENT_DESCRIPTIONS) as ChartsArgument[];
+
+/** One entry per --charts value, e.g. "  --charts=none        I don't use ..." */
+function chartsArgumentOptions(indent: string): string {
+  const descriptionIndent = `\n${indent}${' '.repeat(21)}`;
+  return CHARTS_ARGUMENT_VALUES.map(
+    (value) =>
+      `${indent}${`--charts=${value}`.padEnd(21)}${CHARTS_ARGUMENT_DESCRIPTIONS[value].replaceAll('\n', descriptionIndent)}`,
+  ).join('\n');
+}
+
+function chartsArgumentVersions(): string {
+  return versions
+    .filter(({ requiresChartsArgument }) => requiresChartsArgument)
+    .map(({ version }) => version)
+    .join(', ');
 }
 
 function usage(env: CliEnv): string {
@@ -109,14 +142,19 @@ Options:
     --from=<version>          AG Grid semver version to migrate from
 
   Optional arguments:
-    --to=<version>            AG Grid semver version to migrate to (defaults to ${green(
-      DEFAULT_TARGET_VERSION,
-      env,
-    )})
+    --to=<version>            AG Grid semver version to migrate to (defaults to running all available codemods)
+    --charts=<none|community|enterprise>
+                              Required if migrating across version ${chartsArgumentVersions()}:
+${chartsArgumentOptions(' '.repeat(32))}
+    --skip-version-check      Skip checking with npm that this tool is the latest version and that the
+                              --from and --to versions exist (use if npm cannot be contacted)
     --allow-untracked, -u     Allow operating on files outside a git repository
     --allow-dirty, -d         Allow operating on repositories with uncommitted changes in the working tree
     --num-threads             Number of worker threads to spawn (defaults to the number of system cores)
     --dry-run                 Show a diff output of the changes that would be made
+                              (implies --allow-dirty, and --charts=enterprise unless --charts is given)
+    --list-changed-files      Output nothing except the paths of files that would be changed, one per line
+                              (empty output means no changes are needed; implies --dry-run)
     --config=<file.cjs>       Loads a .cjs or .cts configuration file to customize the codemod behavior.
                               See https://ag-grid.com/javascript-data-grid/codemods/#configuration-file
 
@@ -133,16 +171,18 @@ Options:
 export function parseArgs(args: string[], env: CliEnv): MigrateCommandArgs {
   const options: MigrateCommandArgs = {
     from: null,
-    to: DEFAULT_TARGET_VERSION,
+    to: null,
     allowUntracked: false,
     allowDirty: false,
     numThreads: undefined,
     dryRun: false,
+    listChangedFiles: false,
     verbose: false,
     help: false,
     input: [],
     userConfigPath: undefined,
-    nonInteractive: false,
+    skipVersionCheck: false,
+    charts: null,
   };
   let arg;
   while ((arg = args.shift())) {
@@ -175,6 +215,14 @@ export function parseArgs(args: string[], env: CliEnv): MigrateCommandArgs {
         options.dryRun = false;
         break;
 
+      case '--list-changed-files':
+        options.listChangedFiles = true;
+        break;
+
+      case '--skip-version-check':
+        options.skipVersionCheck = true;
+        break;
+
       case '--verbose':
         options.verbose = true;
         break;
@@ -202,23 +250,11 @@ export function parseArgs(args: string[], env: CliEnv): MigrateCommandArgs {
         if (!value || value.startsWith('-')) {
           throw new CliArgsError(`Missing value for ${arg}`, usage(env));
         }
-        if (value === 'latest') {
-          value = LATEST_VERSION;
-        } else {
-          value = semverCoerce(value);
-        }
-        if (!versions.some(({ version }) => version === value)) {
+        value = semverCoerce(value);
+        if (!semver.valid(value)) {
           throw new CliArgsError(
             `Invalid ${arg} migration target version`,
-            `Supported versions:\n\n${versions
-              .map(({ version }) => version)
-              .map(
-                (version) =>
-                  ` - ${green(version, env)}${
-                    version === DEFAULT_TARGET_VERSION ? ' (default)' : ''
-                  }`,
-              )
-              .join('\n')}\n`,
+            'Must be a valid semver version (omit --to to run all available codemods)',
           );
         }
         options.to = value;
@@ -253,12 +289,15 @@ export function parseArgs(args: string[], env: CliEnv): MigrateCommandArgs {
         }
         break;
       }
-      case '--non-interactive': {
-        // private option to disable interactive prompts for testing
-        options.nonInteractive = true;
-        console.warn(
-          'The --non-interactive option is deprecated and will be removed in a future release',
-        );
+      case '--charts': {
+        const value = args.shift();
+        if (!CHARTS_ARGUMENT_VALUES.includes(value as ChartsArgument)) {
+          throw new CliArgsError(
+            `Invalid value for ${arg}: ${value}`,
+            `Must be one of:\n\n${chartsArgumentOptions('  ')}`,
+          );
+        }
+        options.charts = value as ChartsArgument;
         break;
       }
 
@@ -276,10 +315,19 @@ export function parseArgs(args: string[], env: CliEnv): MigrateCommandArgs {
   }
 
   if (options.help) return options;
+  if (options.listChangedFiles) {
+    options.dryRun = true;
+  }
+  if (options.dryRun) {
+    // A dry run changes no files, so uncommitted changes don't matter, and enterprise is the
+    // --charts value that makes the most changes
+    options.allowDirty = true;
+    options.charts ??= 'enterprise';
+  }
   if (!options.from) {
     throw new CliArgsError(`Missing --from migration starting version`, usage(env));
   }
-  if (semver.gte(options.from, options.to)) {
+  if (options.to && semver.gte(options.from, options.to)) {
     throw new CliArgsError(
       `Invalid --from migration starting version: ${green(options.from, env)}`,
       `Migration starting version must be less than target version (${green(options.to, env)})`,
@@ -305,6 +353,53 @@ function semverCoerce(version: string): string {
   return semver.coerce(version)?.version ?? version;
 }
 
+const SKIP_VERSION_CHECK_HINT = 'To skip this check, run with --skip-version-check';
+
+/**
+ * Check with npm that this CLI is the latest version, and that the --from and --to AG Grid versions
+ * exist. All lookups run in parallel.
+ */
+async function checkVersions(
+  from: string,
+  to: string | null,
+  cwd: string,
+  options: CliOptions,
+): Promise<void> {
+  const runNpmView =
+    options.runNpmView ??
+    (async (command: string) => {
+      // `shell: true` lets Windows resolve `npm` to `npm.cmd`
+      return (await execCommand(command, [], { cwd, shell: true, timeout: 10_000 })).stdout;
+    });
+  const npmView = (spec: string): Promise<string> => {
+    const command = `npm view ${spec} version`;
+    return runNpmView(command).then(
+      (stdout) => stdout.trim(),
+      (error) => {
+        const output = String(error?.stderr || error?.message || error).trim();
+        if (output.includes('E404')) {
+          throw new CliError(`Version ${spec} does not exist`, SKIP_VERSION_CHECK_HINT);
+        }
+        throw new CliError(
+          'Could not contact npm to check versions',
+          `We tried running: ${command}\n\n${output}\n\n${SKIP_VERSION_CHECK_HINT}`,
+        );
+      },
+    );
+  };
+  const [latestCliVersion] = await Promise.all([
+    npmView(`${getCliPackageName()}@latest`),
+    npmView(`ag-grid-community@${from}`),
+    to ? npmView(`ag-grid-community@${to}`) : null,
+  ]);
+  if (semver.lt(getCliPackageVersion(), latestCliVersion)) {
+    throw new CliError(
+      `This version of ${getCliPackageName()} (${getCliPackageVersion()}) is out of date`,
+      `Run the latest version (${latestCliVersion}) with: ${getCliCommand()} migrate ...\n\n${SKIP_VERSION_CHECK_HINT}`,
+    );
+  }
+}
+
 async function migrate(
   args: Omit<MigrateCommandArgs, 'help'>,
   options: CliOptions,
@@ -316,15 +411,25 @@ async function migrate(
     allowDirty,
     numThreads,
     dryRun,
+    listChangedFiles,
     verbose,
     userConfigPath,
     input,
-    nonInteractive,
+    skipVersionCheck,
+    charts,
   } = args;
   let { cwd, env, stdio } = options;
-  const { stdout, stderr } = stdio;
+  const { stdout } = stdio;
+  // --list-changed-files discards all log output, leaving only the file names written to stdout
+  const stderr = listChangedFiles
+    ? new Writable({ write: (_chunk, _encoding, done) => done() })
+    : stdio.stderr;
 
   cwd = resolve(cwd);
+
+  if (!skipVersionCheck && from) {
+    await checkVersions(from, to, cwd, options);
+  }
 
   const gitRoot = await findGitRoot(cwd);
 
@@ -393,11 +498,8 @@ async function migrate(
     }
   }
 
-  const toVersion = versions.find(({ version }) => version === to);
-  if (!toVersion) throw new CliError(`Unknown version: ${green(to, env)}`);
-
-  const toSemver = semver.parse(toVersion.version);
-  if (!toSemver) throw new CliError(`Invalid target semver version: ${green(to, env)}`);
+  // No --to means no upper bound: run every codemod newer than the starting version
+  const toSemver = to ? semver.parse(to) : null;
 
   const fromSemver = from ? semver.parse(from) : null;
   if (!fromSemver) {
@@ -407,19 +509,21 @@ async function migrate(
   const codemodVersions = versions.filter(({ version }) => {
     const versionSemver = semver.parse(version);
     if (!versionSemver) return false;
-    return versionSemver.compare(fromSemver) > 0 && versionSemver.compare(toSemver) <= 0;
+    return (
+      versionSemver.compare(fromSemver) > 0 && (!toSemver || versionSemver.compare(toSemver) <= 0)
+    );
   });
 
-  await log(
-    stderr,
-    `Migrating from version ${green(from || 'null', env)} to version ${green(to, env)}...`,
-  );
+  const toLabel = to ? `version ${green(to, env)}` : 'latest';
+  await log(stderr, `Migrating from version ${green(from || 'null', env)} to ${toLabel}...`);
 
   if (codemodVersions.length === 0) {
-    throw new CliError(
-      `Unable to migrate from version ${green(from || 'null', env)} to version ${green(to, env)}`,
-      'There are no applicable migrations for the specified version range',
+    // No codemods in the range means no changes are required between these versions
+    await log(
+      stderr,
+      `No codemods needed to migrate from version ${green(from || 'null', env)} to ${toLabel}`,
     );
+    return [];
   }
 
   log(
@@ -450,29 +554,16 @@ async function migrate(
   // Process the tasks either in-process or via a worker pool
   const isSingleThreaded = numThreads === 0;
 
-  if (!nonInteractive) {
-    // See if any of the codemods have choices that need to be made by the user
-    for (let i = 0; i < codemodVersions.length; i++) {
-      const codemod = codemodVersions[i];
-      const choices = codemod.choices;
-      if (!choices) continue;
-
-      log(
-        stderr,
-        ['', `Codemod for version  ${green(codemod.version, env)} requires user input:`, ''].join(
-          '\n',
-        ),
+  const chartsCodemod = codemodVersions.find((codemod) => codemod.requiresChartsArgument);
+  if (chartsCodemod) {
+    if (!charts) {
+      throw new CliArgsError(
+        'Missing --charts argument',
+        `The codemod for version ${chartsCodemod.version} needs to know whether you use AG Charts. Pass one of:\n\n${chartsArgumentOptions('  ')}`,
       );
-
-      for (let key of Object.keys(choices)) {
-        const choice = choices[key];
-        if (choice) {
-          const answer = await choice();
-          const setAnswers = codemod.setAnswers?.[key] ?? (() => {});
-          setAnswers(answer);
-        }
-      }
     }
+    // Read by the codemods, both in this process and in worker threads (which inherit process.env)
+    process.env.AG_USING_CHARTS = charts;
   }
 
   const codemodPaths = codemodVersions.map(({ codemodPath }) =>
@@ -553,8 +644,13 @@ async function migrate(
   const changedResults = successResults.filter((result) => result.result.updated);
   const unchangedResults = successResults.filter((result) => !result.result.updated);
 
-  // If this is a dry run, generate a unified diff of the changes
-  if (dryRun) {
+  if (listChangedFiles) {
+    const changedPaths = new Set(changedResults.map(({ path }) => relative(cwd, path)));
+    if (changedPaths.size > 0) {
+      await log(stdout, [...changedPaths].join('\n'));
+    }
+  } else if (dryRun) {
+    // If this is a dry run, generate a unified diff of the changes
     const fileDiffs = successResults
       .map((result) => {
         const {
@@ -733,12 +829,6 @@ function getGitSourceFiles(projectRoot: string): Promise<Array<string>> {
       gitRepository: projectRoot,
     },
   );
-}
-
-function getMinorSemverVersion(version: string): string | null {
-  const parsed = semver.parse(version);
-  if (!parsed) return null;
-  return [parsed.major, parsed.minor, 0].join('.');
 }
 
 function getUnifiedDiff(
