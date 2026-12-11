@@ -5,6 +5,7 @@ import { dynamicRequire } from '@ag-grid-devtools/utils';
 import prettier from 'prettier';
 import { CliOptions } from '../../types/cli';
 import { execCommand } from '../../utils/exec';
+import { getCliPackageVersion } from '../../utils/pkg';
 import { glob } from 'glob';
 import { existsSync } from 'fs';
 
@@ -37,6 +38,8 @@ export class CliE2ETestEnv {
         stdout: process.stdout,
         stderr: process.stderr,
       },
+      // Avoid network access in tests: every version exists and this CLI is the latest version
+      runNpmView: async () => getCliPackageVersion(),
     };
   }
 

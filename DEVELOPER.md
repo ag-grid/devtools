@@ -28,6 +28,12 @@ To add dependencies within a package, use one of the following methods:
 
 See `pnpm add --help` and the [pnpm workspaces documentation](https://pnpm.io/workspace) for more details.
 
+### Supporting new AG Grid versions
+
+The `migrate` command accepts any AG Grid version as its `--to` target. It runs every codemod newer than the `--from` version, up to and including the `--to` version; if there are none, no changes are needed. When `--to` is omitted there is no upper bound, and every codemod newer than `--from` runs.
+
+This means a new AG Grid release only needs a new `packages/cli/src/codemods/versions/X.Y.0` folder, and a new CLI release, if it has transforms to apply. The CLI's own package version is a release label only and does not affect its behaviour.
+
 ## Code style
 
 This workspace uses Prettier for code formatting, with rules enforced via ESLint.
