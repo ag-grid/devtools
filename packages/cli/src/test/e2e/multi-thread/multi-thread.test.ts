@@ -9,7 +9,7 @@ test(
   async () => {
     await env.init();
     await cli(
-      ['migrate', '--non-interactive', '--num-threads=3', '--allow-untracked', '--from=30.0.0'],
+      ['migrate', '--charts=community', '--num-threads=3', '--allow-untracked', '--from=30.0.0'],
       env.cliOptions,
     );
     expect(await env.loadExpectedSrc('file1.js')).toEqual(await env.loadTempSrc('file1.js'));
