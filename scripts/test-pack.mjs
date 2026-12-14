@@ -26,16 +26,27 @@ function check(name, fn) {
 }
 
 function expectEqual(actual, expected) {
-  if (actual !== expected) throw new Error(`Expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+  if (actual !== expected)
+    throw new Error(`Expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
 }
 
 try {
-  const tarball = join(work, run('npm', ['pack', '--pack-destination', work], root).trim().split('\n').pop());
+  const tarball = join(
+    work,
+    run('npm', ['pack', '--pack-destination', work], root).trim().split('\n').pop(),
+  );
   writeFileSync(join(work, 'package.json'), JSON.stringify({ name: 'pack-test', private: true }));
   run('npm', ['install', '--no-audit', '--no-fund', tarball]);
   const cli = join(work, 'node_modules', '.bin', 'ag-grid-devtools-cli');
   const migrate = (...args) =>
-    run(cli, ['migrate', '--from=30', '--charts=none', '--skip-version-check', '--allow-untracked', ...args]);
+    run(cli, [
+      'migrate',
+      '--from=30',
+      '--charts=none',
+      '--skip-version-check',
+      '--allow-untracked',
+      ...args,
+    ]);
 
   writeFileSync(
     join(work, 'grid.js'),
@@ -70,7 +81,12 @@ try {
   });
   check('a TypeScript --config file loads without tsx installed', () => {
     expectEqual(
-      migrate('--list-changed-files', '--num-threads=0', '--config=user-config.cts', 'wrapped-grid.js'),
+      migrate(
+        '--list-changed-files',
+        '--num-threads=0',
+        '--config=user-config.cts',
+        'wrapped-grid.js',
+      ),
       'wrapped-grid.js\n',
     );
   });
@@ -85,7 +101,11 @@ try {
   });
   check('user-config can be required and imported', () => {
     run('node', ['-e', `require('@ag-grid-devtools/cli/user-config').defineUserConfig({})`]);
-    run('node', ['--input-type=module', '-e', `(await import('@ag-grid-devtools/cli/user-config')).defineUserConfig({})`]);
+    run('node', [
+      '--input-type=module',
+      '-e',
+      `(await import('@ag-grid-devtools/cli/user-config')).defineUserConfig({})`,
+    ]);
   });
   check('user-config types resolve for TypeScript', () => {
     writeFileSync(
@@ -94,7 +114,15 @@ try {
         `defineUserConfig({ matchGridImport: ({ importPath }) => importPath === 'x' });\n`,
     );
     const tsc = join(root, 'node_modules', '.bin', 'tsc');
-    run(tsc, ['--noEmit', '--strict', '--module', 'nodenext', '--moduleResolution', 'nodenext', 'config-types.mts']);
+    run(tsc, [
+      '--noEmit',
+      '--strict',
+      '--module',
+      'nodenext',
+      '--moduleResolution',
+      'nodenext',
+      'config-types.mts',
+    ]);
   });
 } finally {
   rmSync(work, { recursive: true, force: true });

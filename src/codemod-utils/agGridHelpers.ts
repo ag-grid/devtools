@@ -18,13 +18,7 @@ import {
   type NodePath,
   type Types,
 } from '../ast';
-import {
-  Enum,
-  nonNull,
-  unreachable,
-  type EnumOptions,
-  type EnumVariant,
-} from '../utils';
+import { Enum, nonNull, unreachable, type EnumOptions, type EnumVariant } from '../utils';
 
 import {
   Angular,
@@ -211,10 +205,7 @@ export type PropertyAssignmentNode = AssignmentExpression & {
   left: MemberExpression | OptionalMemberExpression;
 };
 export type PropertyAccessorNode =
-  | Identifier
-  | MemberExpression
-  | OptionalMemberExpression
-  | ObjectProperty;
+  Identifier | MemberExpression | OptionalMemberExpression | ObjectProperty;
 
 export function isPropertyInitializerNode(
   value: NodePath<AstNode>,

@@ -31,13 +31,13 @@ Grid options fields can be renamed using the `migrateProperty(toName, valueTrans
 For example, to rename an optional grid options field named `hello` to a field named `greet`, maintaining its value as-is:
 
 ```javascript
-  hello: migrateProperty('greet', migrateOptionalValue())
+hello: migrateProperty('greet', migrateOptionalValue());
 ```
 
 ...the value can additionally be transformed, e.g. inverting the field value if specified:
 
 ```javascript
-  friendly: migrateProperty('unfriendly', invertOptionalBooleanValue())
+friendly: migrateProperty('unfriendly', invertOptionalBooleanValue());
 ```
 
 See existing transform rules for more advanced usage examples.
@@ -49,15 +49,15 @@ If the field does not need renaming, but the value needs to be transformed, grid
 For example, you can apply a complex value transformation that locates a `columnDefs` object and applies a complex transformation to that field's value:
 
 ```javascript
-  columnDefs: transformPropertyValue(
-    transformOptionalValue(
-      transformObjectListValue(
-        transformObjectProperties({
-          suppressMenu: migrateProperty('headerMenuButton', invertOptionalBooleanValue()),
-        }),
-      ),
+columnDefs: transformPropertyValue(
+  transformOptionalValue(
+    transformObjectListValue(
+      transformObjectProperties({
+        suppressMenu: migrateProperty('headerMenuButton', invertOptionalBooleanValue()),
+      }),
     ),
-  )
+  ),
+);
 ```
 
 > This example assumes that `columnDefs` is an optional field that contains an array of objects, each of which can specify a `suppressMenu` field that, if present, will be renamed and its value inverted.

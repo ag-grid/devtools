@@ -1,11 +1,4 @@
-import {
-  Enum,
-  EnumOptions,
-  EnumVariant,
-  instantiateEnum,
-  isEnumVariant,
-  nonNull,
-} from './index';
+import { Enum, EnumOptions, EnumVariant, instantiateEnum, isEnumVariant, nonNull } from './index';
 import { Worker } from 'node:worker_threads';
 export { Worker, type WorkerOptions } from 'node:worker_threads';
 

@@ -1,8 +1,4 @@
-import {
-  type AstCliContext,
-  type AstTransform,
-  type AstTransformWithOptions,
-} from '../../../ast';
+import { type AstCliContext, type AstTransform, type AstTransformWithOptions } from '../../../ast';
 import { transformFileAst } from '../../../codemod-utils';
 import {
   createMockFsHelpers,

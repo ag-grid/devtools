@@ -66,8 +66,7 @@ export function getNodeChildEntries<T extends AstNode>(
   return VISITOR_KEYS[path.node.type].map((key) => {
     const propertyName = key as keyof T;
     const propertyValue = path.get(propertyName) as
-      | NodePath<AstNode | null | undefined>
-      | Array<NodePath>;
+      NodePath<AstNode | null | undefined> | Array<NodePath>;
     const value = Array.isArray(propertyValue)
       ? propertyValue
       : getOptionalNodeFieldValue(propertyValue);

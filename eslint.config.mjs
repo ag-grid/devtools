@@ -28,7 +28,10 @@ export default defineConfig(
       'no-empty': ['error', { allowEmptyCatch: true }],
       // Codemods work on ASTs from several parsers that are loosely typed
       '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-empty-object-type': ['error', { allowInterfaces: 'with-single-extends' }],
+      '@typescript-eslint/no-empty-object-type': [
+        'error',
+        { allowInterfaces: 'with-single-extends' },
+      ],
       // `condition && doSomething()` is used as a statement
       '@typescript-eslint/no-unused-expressions': [
         'error',

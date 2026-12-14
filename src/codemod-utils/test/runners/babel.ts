@@ -1,8 +1,5 @@
 import { BabelPlugin, BabelPluginWithOptions, ParserOptions } from '../../../ast';
-import {
-  loadAstTransformExampleScenarios,
-  type ExampleVitestHelpers,
-} from '../../../test';
+import { loadAstTransformExampleScenarios, type ExampleVitestHelpers } from '../../../test';
 import { applyBabelTransform } from '../../babelHelpers';
 
 export interface BabelTransformExampleScenarioOptions {

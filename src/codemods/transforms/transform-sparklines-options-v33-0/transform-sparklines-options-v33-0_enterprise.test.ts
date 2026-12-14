@@ -1,13 +1,6 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  onTestFinished,
-  test,
-} from 'vitest';
+import { afterEach, beforeEach, describe, expect, onTestFinished, test } from 'vitest';
 import { loadTransformScenarios } from '../../test/runners/transform';
 
 import transformSparklinesOptionsV33_0 from './transform-sparklines-options-v33-0';

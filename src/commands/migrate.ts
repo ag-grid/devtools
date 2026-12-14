@@ -1,8 +1,4 @@
-import {
-  composeCodemods,
-  createCodemodTask,
-  loadUserConfig,
-} from '../codemod-task-utils';
+import { composeCodemods, createCodemodTask, loadUserConfig } from '../codemod-task-utils';
 import {
   Codemod,
   CodemodTaskInput,

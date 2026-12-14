@@ -24,7 +24,7 @@ To add dependencies within a package, use one of the following methods:
 
 - Edit the relevant package's `package.json`, then run `pnpm install` anywhere within the repository
 - `cd` into the relevant package, then run `pnpm add <dependency>` to install the dependency
-- run `pnpm add --filter <package> <dependency>`  anywhere within the repository
+- run `pnpm add --filter <package> <dependency>` anywhere within the repository
 
 See `pnpm add --help` and the [pnpm workspaces documentation](https://pnpm.io/workspace) for more details.
 
@@ -60,11 +60,11 @@ Points to note:
 Changes are committed to the repository as follows:
 
 1. Create a new feature branch from the current `develop` branch, named with the relevant prefix:
-    - `feature/...` - Branch contains new features
-    - `fix/...` - Branch contains bugfixes
-    - `docs/...` - Branch contains documentation updates
-    - `chore/...` - Branch contains routine admin tasks
-    > _Note that a `wip/...` prefix indicates a branch that is not intended to be merged_
+   - `feature/...` - Branch contains new features
+   - `fix/...` - Branch contains bugfixes
+   - `docs/...` - Branch contains documentation updates
+   - `chore/...` - Branch contains routine admin tasks
+   > _Note that a `wip/...` prefix indicates a branch that is not intended to be merged_
 2. Commit code changes to the feature branch
 3. Rebase on the latest `develop` branch to incorporate upstream changes
 4. Raise a PR that targets `develop` as its base branch
@@ -73,13 +73,13 @@ Changes are committed to the repository as follows:
 
 ### Releasing
 
-When the contents of the `develop` branch are ready to be released, follow these steps to publish a new version: 
+When the contents of the `develop` branch are ready to be released, follow these steps to publish a new version:
 
 1. Ensure that `@ag-grid-devtools/cli` package version has been incremented in the `develop` branch:
-    ```
-    git diff origin/main..origin/develop -- ./packages/cli/package.json |
-      grep '"version": ".*"' && echo "Ready to publish" || echo "Version already published"
-    ```
+   ```
+   git diff origin/main..origin/develop -- ./packages/cli/package.json |
+     grep '"version": ".*"' && echo "Ready to publish" || echo "Version already published"
+   ```
 2. Raise a new PR that merges `develop` into `main`
 3. Wait for CI tests to pass
 4. Merge the PR using the 'merge commit' merge strategy

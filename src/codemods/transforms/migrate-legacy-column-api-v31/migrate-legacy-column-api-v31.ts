@@ -18,7 +18,6 @@ const GRID_API_PROPERTY_NAME = 'api';
 const transform: AstTransform<AstCliContext> = function migrateLegacyColumnApi(babel) {
   const { types: t } = babel;
 
-
   return {
     visitor: {
       // Replace `_.columnApi` property accessors with `_.api`

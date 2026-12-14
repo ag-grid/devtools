@@ -17,7 +17,10 @@ const codemodEntries = Object.fromEntries(
     .map((name) => ({ name, path: resolve(import.meta.dirname, CODEMODS_VERSIONS_PATH, name) }))
     .filter(({ path }) => statSync(path).isDirectory())
     .filter(({ path }) => statSync(resolve(path, CODEMOD_FILENAME)).isFile())
-    .map(({ name, path }) => [`codemods/versions/${name}/codemod`, resolve(path, CODEMOD_FILENAME)]),
+    .map(({ name, path }) => [
+      `codemods/versions/${name}/codemod`,
+      resolve(path, CODEMOD_FILENAME),
+    ]),
 );
 
 export default defineConfig({

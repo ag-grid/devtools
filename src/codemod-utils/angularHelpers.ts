@@ -248,8 +248,11 @@ export function getAngularComponentExternalTemplatePath(
   return path.join(currentPath, templateUrl);
 }
 
-export interface AngularTemplateNode<T extends AngularAstNode>
-  extends TemplateNode<T, TmplAST, AngularAstNode> {}
+export interface AngularTemplateNode<T extends AngularAstNode> extends TemplateNode<
+  T,
+  TmplAST,
+  AngularAstNode
+> {}
 
 export type AngularTemplateMutation = TemplateMutation<AngularAstNode>;
 
@@ -383,7 +386,9 @@ export function isTypedAngularAstNode<T extends TmplAstNode>(
   nodeType: AngularTemplateNodeType<T>,
   node: AngularAstNode,
 ): node is T {
-  return !isAngularAstRootNode(node) && node.constructor.name === (nodeType as { name: string }).name;
+  return (
+    !isAngularAstRootNode(node) && node.constructor.name === (nodeType as { name: string }).name
+  );
 }
 
 export function isTypedAngularExpressionNode<T extends Angular.AST>(

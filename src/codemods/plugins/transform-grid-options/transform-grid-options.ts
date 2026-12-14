@@ -77,9 +77,7 @@ type ObjectPropertyNode = ObjectProperty | ObjectMethod;
 type JsxPropertyNode = JSXAttribute;
 type VuePropertyNode = VAttribute | VDirective;
 type AngularPropertyNode =
-  | Angular.TmplAstTextAttribute
-  | Angular.TmplAstBoundAttribute
-  | Angular.TmplAstBoundEvent;
+  Angular.TmplAstTextAttribute | Angular.TmplAstBoundAttribute | Angular.TmplAstBoundEvent;
 
 export type ObjectPropertyValue = NodePath<ObjectPropertyValueNode>;
 export type JsxPropertyValue = NodePath<JsxPropertyValueNode> | true;

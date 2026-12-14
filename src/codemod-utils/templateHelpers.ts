@@ -90,9 +90,10 @@ export function findTemplateNodes<T extends TNode, TRoot, TNode>(
   return visitor.results;
 }
 
-class TemplateNodeMatcherVisitor<T extends TNode, TRoot, TNode>
-  implements TemplateVisitor<TRoot, TNode>
-{
+class TemplateNodeMatcherVisitor<T extends TNode, TRoot, TNode> implements TemplateVisitor<
+  TRoot,
+  TNode
+> {
   public results: Array<TemplateNode<T, TRoot, TNode>> = [];
   constructor(private predicate: TemplateNodeMatcher<T, TRoot, TNode>) {}
   enter(node: TemplateNode<TNode, TRoot, TNode>): void {
@@ -172,8 +173,7 @@ export function printTemplate<TRoot, TNode>(
 }
 
 export type SourceChunk<TNode> =
-  | string
-  | { source: TemplateSource<any, TNode>['source']; range: TemplateRange };
+  string | { source: TemplateSource<any, TNode>['source']; range: TemplateRange };
 
 export function mergeSourceChunks<TNode>(chunks: Array<SourceChunk<TNode>>): string {
   const { completed, pending } = chunks.reduce(

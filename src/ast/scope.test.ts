@@ -407,4 +407,3 @@ function isPublicProperty(
   if (property.isClassPrivateProperty()) return false;
   return true;
 }
-
