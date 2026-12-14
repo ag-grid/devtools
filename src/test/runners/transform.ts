@@ -104,7 +104,7 @@ function stripSyntaxErrorLineNumbers(error: Error): Error {
     // Remove surrounding source lines
     .replaceAll(/\n +\d+ \|.*/g, '');
   if (message === error.message) return error;
-  return Object.create(error, { message: { value: message } });
+  return new SyntaxError(message);
 }
 
 function transformFsLineEndings(

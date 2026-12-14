@@ -10,7 +10,8 @@ import {
   type NodePath,
   type Types,
 } from '../ast';
-import { dynamicRequire, nonNull } from '../utils';
+import { nonNull } from '../utils';
+import * as tsParser from '@typescript-eslint/parser';
 import { parse } from 'vue-eslint-parser';
 import { AST } from 'vue-eslint-parser';
 import {
@@ -397,29 +398,8 @@ export function matchVueComponentMethod(method: NodePath): {
   return { component, methodName, method };
 }
 
-let _tsParser: any;
-
-function getTsParser(): any {
-  if (_tsParser === undefined) {
-    _tsParser = null;
-    try {
-      _tsParser = dynamicRequire.requireDefault('@typescript-eslint/parser', import.meta);
-    } catch {}
-  }
-  return _tsParser;
-}
-
 export function parseVueSfcComponent(source: string): AST.ESLintProgram {
-  const options: any = {
-    sourceType: 'module',
-  };
-
-  const ts = getTsParser();
-  if (ts) {
-    options.parser = { ts };
-  }
-
-  return parse(source, options);
+  return parse(source, { sourceType: 'module', parser: { ts: tsParser } });
 }
 
 export function parseVueComponentTemplateSource(source: string): VueTemplateNode<VElement> {

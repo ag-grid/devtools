@@ -8,7 +8,7 @@ import {
 import { type CliEnv, type CliOptions } from './types/cli';
 import { type WritableStream } from './types/io';
 import { CliArgsError } from './utils/cli';
-import { getCliCommand } from './utils/pkg';
+import { getCliCommand, getCliPackageVersion } from './utils/pkg';
 import { log } from './utils/stdio';
 
 export { CliError } from './utils/cli';
@@ -115,5 +115,5 @@ function printUsage(output: WritableStream, env: CliEnv): Promise<void> {
 }
 
 function printVersion(output: WritableStream): Promise<void> {
-  return log(output, require('./package.json').version);
+  return log(output, getCliPackageVersion());
 }

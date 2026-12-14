@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+// Smoke test of the published package: packs the built dist, installs the tarball into a temporary
+// project with no other dependencies, and runs the CLI the way users do.
+// Run `npm run build` first. Usage: npm run test:pack
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const root = resolve(import.meta.dirname, '..');
+const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf-8'));
+const work = mkdtempSync(join(tmpdir(), 'ag-grid-devtools-cli-pack-'));
+
+function run(command, args, cwd = work) {
+  return execFileSync(command, args, { cwd, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'] });
+}
+
+function check(name, fn) {
+  try {
+    fn();
+    console.log(`ok - ${name}`);
+  } catch (error) {
+    console.error(`FAILED - ${name}\n${error.stdout ?? ''}${error.stderr ?? ''}${error.message}`);
+    process.exitCode = 1;
+  }
+}
+
+function expectEqual(actual, expected) {
+  if (actual !== expected) throw new Error(`Expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+}
+
+try {
+  const tarball = join(work, run('npm', ['pack', '--pack-destination', work], root).trim().split('\n').pop());
+  writeFileSync(join(work, 'package.json'), JSON.stringify({ name: 'pack-test', private: true }));
+  run('npm', ['install', '--no-audit', '--no-fund', tarball]);
+  const cli = join(work, 'node_modules', '.bin', 'ag-grid-devtools-cli');
+  const migrate = (...args) =>
+    run(cli, ['migrate', '--from=30', '--charts=none', '--skip-version-check', '--allow-untracked', ...args]);
+
+  writeFileSync(
+    join(work, 'grid.js'),
+    `import { Grid } from '@ag-grid-community/core';\nconst options = {};\nnew Grid(document.body, options);\noptions.api.sizeColumnsToFit();\n`,
+  );
+  writeFileSync(
+    join(work, 'wrapped-grid.js'),
+    `import { Grid } from '@my-org/grid';\nconst options = {};\nnew Grid(document.body, options);\noptions.api.sizeColumnsToFit();\n`,
+  );
+  writeFileSync(join(work, 'unchanged.js'), `console.log('nothing to migrate');\n`);
+  writeFileSync(
+    join(work, 'user-config.cts'),
+    `import type { UserConfig } from '@ag-grid-devtools/cli/user-config';\n` +
+      `const config: UserConfig = { matchGridImport: ({ importPath }) => importPath === '@my-org/grid' };\n` +
+      `module.exports = config;\n`,
+  );
+
+  check('installs with no dependencies', () => {
+    const installed = JSON.parse(run('npm', ['ls', '--all', '--json'])).dependencies;
+    expectEqual(Object.keys(installed['@ag-grid-devtools/cli'].dependencies ?? {}).length, 0);
+  });
+  check('--version prints the package version', () => {
+    expectEqual(run(cli, ['--version']).trim(), version);
+  });
+  check('--list-changed-files lists only files that would change', () => {
+    expectEqual(migrate('--list-changed-files', 'grid.js', 'unchanged.js'), 'grid.js\n');
+  });
+  check('migrate rewrites files, with multiple worker threads', () => {
+    migrate('--num-threads=2', 'grid.js', 'unchanged.js');
+    const output = readFileSync(join(work, 'grid.js'), 'utf-8');
+    if (!output.includes('createGrid')) throw new Error(`grid.js was not migrated:\n${output}`);
+  });
+  check('a TypeScript --config file loads without tsx installed', () => {
+    expectEqual(
+      migrate('--list-changed-files', '--num-threads=0', '--config=user-config.cts', 'wrapped-grid.js'),
+      'wrapped-grid.js\n',
+    );
+  });
+  check('user-config can be required and imported', () => {
+    run('node', ['-e', `require('@ag-grid-devtools/cli/user-config').defineUserConfig({})`]);
+    run('node', ['--input-type=module', '-e', `(await import('@ag-grid-devtools/cli/user-config')).defineUserConfig({})`]);
+  });
+  check('user-config types resolve for TypeScript', () => {
+    writeFileSync(
+      join(work, 'config-types.mts'),
+      `import { defineUserConfig } from '@ag-grid-devtools/cli/user-config';\n` +
+        `defineUserConfig({ matchGridImport: ({ importPath }) => importPath === 'x' });\n`,
+    );
+    const tsc = join(root, 'node_modules', '.bin', 'tsc');
+    run(tsc, ['--noEmit', '--strict', '--module', 'nodenext', '--moduleResolution', 'nodenext', 'config-types.mts']);
+  });
+} finally {
+  rmSync(work, { recursive: true, force: true });
+}

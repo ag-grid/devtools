@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import type { ExpectStatic } from '@vitest/expect';
-import type { SuiteAPI, TestAPI, OnTestFinishedHandler } from '@vitest/runner';
+import type { ExpectStatic, OnTestFinishedHandler, SuiteAPI, TestAPI } from 'vitest';
 import { loadScenarios } from '../scenario';
 import { vol } from '../fs';
 import { withErrorPrefix } from '../error';
