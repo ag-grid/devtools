@@ -74,6 +74,15 @@ try {
       'wrapped-grid.js\n',
     );
   });
+  check('Vue files with TypeScript parse with the bundled TypeScript compiler', () => {
+    const fixture = join(root, 'src/test/e2e/vue-ts-parser');
+    writeFileSync(join(work, 'file.vue'), readFileSync(join(fixture, 'input-files/file.vue')));
+    migrate('--num-threads=0', 'file.vue');
+    expectEqual(
+      readFileSync(join(work, 'file.vue'), 'utf-8'),
+      readFileSync(join(fixture, 'expected/file.vue'), 'utf-8'),
+    );
+  });
   check('user-config can be required and imported', () => {
     run('node', ['-e', `require('@ag-grid-devtools/cli/user-config').defineUserConfig({})`]);
     run('node', ['--input-type=module', '-e', `(await import('@ag-grid-devtools/cli/user-config')).defineUserConfig({})`]);
