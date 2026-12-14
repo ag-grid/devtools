@@ -1,30 +1,17 @@
-import { globSync } from 'glob';
-import { dirname, extname, join, relative } from 'node:path';
+import { join, resolve } from 'path';
 import { defineConfig, mergeConfig } from 'vitest/config';
 import { configDefaults } from 'vitest/config';
-import workspace from './vitest.workspace.mts';
 
-import base from './packages/build-config/templates/vite/base.vitest.config';
+import base from './vite.config.mts';
 
 export default mergeConfig(
   base,
   defineConfig({
     test: {
-      coverage: {
-        provider: 'v8',
-        reporter: ['lcovonly', 'text'],
-        include: getWorkspaceProjects(workspace).flatMap((projectPath) =>
-          (configDefaults.coverage.include ?? ['**']).map((pattern) => join(projectPath, pattern)),
-        ),
-      },
+      root: resolve(__dirname, '..', '..'),
+      include: [join(__dirname, '**/*.{test,spec}.?(c|m)[jt]s?(x)')],
+      exclude: [...configDefaults.exclude, join(__dirname, 'templates')],
+      passWithNoTests: true,
     },
   }),
 );
-
-function getWorkspaceProjects(workspacePaths: Array<string>) {
-  return workspacePaths.flatMap((project) =>
-    globSync(join(__dirname, project))
-      .map((projectPath) => (extname(projectPath) ? dirname(projectPath) : projectPath))
-      .map((path) => relative(__dirname, path)),
-  );
-}

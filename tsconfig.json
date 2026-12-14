@@ -1,9 +1,4 @@
 {
-  "extends": "./packages/build-config/templates/tsc/tsconfig.json",
-  "include": ["*.config.mts"],
-  "compilerOptions": {
-    "paths": {
-      "@ag-grid-devtools/*": ["./packages/*"]
-    }
-  }
+  "extends": "../build-config/templates/tsc/tsconfig.json",
+  "include": ["src", "index.ts", "user-config.ts", "*.config.mts", "package.json"]
 }
