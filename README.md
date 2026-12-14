@@ -4,6 +4,10 @@
 
 The AG Grid developer toolkit is distributed as a command-line tool that assists with tasks such as migrating a codebase to a newer version of AG Grid.
 
+## Requirements
+
+Node.js 22.18 or later.
+
 ## Usage
 
 Run the following command to list available commands:

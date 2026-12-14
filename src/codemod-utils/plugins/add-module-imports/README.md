@@ -22,16 +22,6 @@ The resulting output is a Babel [transform plugin](https://babeljs.io/docs/plugi
 
 ## Common tasks
 
-### Creating a new Add Module Imports transform
-
-Run the following script within the current workspace package:
-
-```
-pnpm run task:create-transform --plugin transform-grid-api-methods
-```
-
-This will prompt for the name of the transform, and will create the source files for the transform based on a template.
-
 ### Adding imports to an existing Add Module Imports transform
 
 Module imports are typically defined in the `./imports.ts` file within a directory that defines a Add Module Imports transform.
