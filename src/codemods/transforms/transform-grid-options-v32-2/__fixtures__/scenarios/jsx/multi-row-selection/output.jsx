@@ -2,7 +2,7 @@ import { AgGridReact } from '@ag-grid-community/react';
 
 function MyComponent(props) {
   return (
-    (<AgGridReact
+    <AgGridReact
       columnDefs={[]}
       rowData={[]}
       rowSelection={{
@@ -18,6 +18,6 @@ function MyComponent(props) {
       groupSelectsChildren
       groupSelectsFiltered
       suppressCopyRowsToClipboard
-      suppressCopySingleCellRanges />)
+      suppressCopySingleCellRanges />
   );
 }

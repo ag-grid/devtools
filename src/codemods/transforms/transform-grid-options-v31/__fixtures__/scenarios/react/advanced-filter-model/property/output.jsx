@@ -7,12 +7,12 @@ function MyComponent(props) {
     conditions: [],
   };
   return (
-    (<div>
+    <div>
       <AgGridReact columnDefs={[]} rowData={[]} initialState={{
         filter: {
           advancedFilterModel: advancedFilterModel
         }
       }} />
-    </div>)
+    </div>
   );
 }

@@ -20,9 +20,10 @@ export const multiTypeImportToSingle =
     const allSpecifiers = importToBeInspected.find(j.ImportSpecifier);
 
     // get all old named imports
-    const importsToBeRemoved = allSpecifiers.filter((path) =>
-      oldImports.includes(path.node.imported.name),
-    );
+    const importsToBeRemoved = allSpecifiers.filter((path) => {
+      const { name } = path.node.imported;
+      return typeof name === 'string' && oldImports.includes(name);
+    });
 
     const matches = importsToBeRemoved.length;
     const nonMatchingImports = allSpecifiers.length - matches;

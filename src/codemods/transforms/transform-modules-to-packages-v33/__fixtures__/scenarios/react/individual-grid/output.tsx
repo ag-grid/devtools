@@ -10,8 +10,8 @@ import { AgGridReact } from 'ag-grid-react';
 function MyComponent(props) {
   console.log('Hello, world!');
   return (
-    (<div>
+    <div>
       <AgGridReact columnDefs={[] as ColDef[]} modules={[AllCommunityModule, ClientSideRowModelModule]} />
-    </div>)
+    </div>
   );
 }

@@ -6,12 +6,12 @@ function MyComponent(props) {
     console.log('onRowDataChanged', params);
   }, []);
   return (
-    (<div>
+    <div>
       <AgGridReact
         columnDefs={[]}
         rowData={[]}
         onRowDataUpdated={onRowDataChanged}
       />
-    </div>)
+    </div>
   );
 }

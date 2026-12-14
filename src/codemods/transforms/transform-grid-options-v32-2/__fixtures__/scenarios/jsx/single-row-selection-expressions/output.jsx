@@ -4,7 +4,7 @@ function MyComponent(props) {
   const [selectionState, setSelectionState] = useState("single");
 
   return (
-    (<AgGridReact
+    <AgGridReact
       columnDefs={[]}
       rowData={[]}
       rowSelection={{
@@ -16,6 +16,6 @@ function MyComponent(props) {
       suppressRowClickSelection
       suppressRowDeselection
       suppressCopyRowsToClipboard
-      suppressCopySingleCellRanges />)
+      suppressCopySingleCellRanges />
   );
 }

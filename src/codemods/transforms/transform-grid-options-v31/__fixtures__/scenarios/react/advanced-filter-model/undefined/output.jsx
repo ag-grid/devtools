@@ -2,12 +2,12 @@ import { AgGridReact } from '@ag-grid-community/react';
 
 function MyComponent(props) {
   return (
-    (<div>
+    <div>
       <AgGridReact
         columnDefs={[]}
         rowData={[]}
         initialState={undefined}
       />
-    </div>)
+    </div>
   );
 }

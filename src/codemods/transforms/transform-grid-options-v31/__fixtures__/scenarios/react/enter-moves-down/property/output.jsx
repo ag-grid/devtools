@@ -4,13 +4,13 @@ function MyComponent(props) {
   const enterMovesDown = true;
   const enterMovesDownAfterEdit = true;
   return (
-    (<div>
+    <div>
       <AgGridReact
         columnDefs={[]}
         rowData={[]}
         enterNavigatesVertically={enterMovesDown}
         enterNavigatesVerticallyAfterEdit={enterMovesDownAfterEdit}
       />
-    </div>)
+    </div>
   );
 }

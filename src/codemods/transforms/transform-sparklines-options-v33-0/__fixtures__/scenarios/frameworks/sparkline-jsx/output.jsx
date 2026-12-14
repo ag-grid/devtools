@@ -20,7 +20,7 @@ function MyComponent(props) {
   }
 
   return (
-    (<div>
+    <div>
       <AgGridReact columnDefs={[{
         field: 'test',
         cellRenderer: 'agSparklineCellRenderer',
@@ -65,6 +65,6 @@ function MyComponent(props) {
           type: 'asdadasqda'
         }
       }]} rowData={[]}/>
-    </div>)
+    </div>
   );
 }

@@ -37,6 +37,7 @@ import {
   removeTemplateNode,
   replaceTemplateNode,
   SecurityContext,
+  type AngularSecurityContext,
   visitGridOptionsProperties,
   visitObjectExpression,
   type AngularTemplateNode,
@@ -1506,7 +1507,7 @@ function getRewrittenAngularAttribute(
       return new Angular.TmplAstBoundAttribute(
         attributeName,
         BindingType.Attribute as number as Angular.BindingType,
-        SecurityContext.NONE as Angular.core.SecurityContext,
+        SecurityContext.NONE as number as AngularSecurityContext,
         updatedValue,
         null,
         attribute.node.sourceSpan,

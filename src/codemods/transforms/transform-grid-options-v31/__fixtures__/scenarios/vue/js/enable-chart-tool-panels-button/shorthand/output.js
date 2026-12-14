@@ -6,7 +6,7 @@ const AppComponent = {
       <ag-grid-vue
         :columnDefs="columnDefs"
         :rowData="rowData"
-        :suppressChartToolPanelsButton="false"
+        :suppressChartToolPanelsButton="!enableChartToolPanelsButton"
         @grid-ready="onGridReady"
       ></ag-grid-vue>
     </div>

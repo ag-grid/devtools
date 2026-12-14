@@ -667,6 +667,13 @@ function printVueDirectiveNode(
   if (!hasKeyUpdate && !hasValueUpdate) {
     return templateSource.slice(existingNode.range[0], existingNode.range[1]);
   }
+  // Vue 3.4 same-name shorthand (`:foo` for `:foo="foo"`) has a value in the AST but none in the
+  // source, so it is printed as if there were no existing value
+  const existingValue =
+    existingNode.value &&
+    templateSource.slice(existingNode.key.range[1], existingNode.value.range[0]).includes('=')
+      ? existingNode.value
+      : null;
   return mergeSourceChunks([
     ...(hasKeyUpdate
       ? [
@@ -689,30 +696,30 @@ function printVueDirectiveNode(
           },
         ]),
     ...(hasValueUpdate
-      ? existingNode.value && updatedNode.value
+      ? existingValue && updatedNode.value
         ? [
             {
               source: templateSource,
               range: {
                 start: existingNode.key.range[1],
-                end: existingNode.value.range[0],
+                end: existingValue.range[0],
               },
             },
             `"${escapeVueString(formatVueBindingExpression(updatedNode.value, templateSource))}"`,
             {
               source: templateSource,
               range: {
-                start: existingNode.value.range[1],
+                start: existingValue.range[1],
                 end: existingNode.range[1],
               },
             },
           ]
-        : existingNode.value
+        : existingValue
           ? [
               {
                 source: templateSource,
                 range: {
-                  start: existingNode.value.range[1],
+                  start: existingValue.range[1],
                   end: existingNode.range[1],
                 },
               },

@@ -9,7 +9,7 @@ function foo() {}
 
 function MyComponent(props) {
   return (
-    (<AgGridReact
+    <AgGridReact
         columnDefs={[]}
         rowData={[]}
         onCellSelectionChanged={onRangeSelectionChanged}
@@ -23,6 +23,6 @@ function MyComponent(props) {
         fillOperation={() => {console.log('filling')}}
         suppressCopyRowsToClipboard={true}
         suppressCopySingleCellRanges={true}
-      />)
+      />
   );
 }

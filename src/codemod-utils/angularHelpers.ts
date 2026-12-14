@@ -51,14 +51,18 @@ export enum BindingType {
   Animation = 4 as Angular.BindingType.Animation,
 }
 
+/** Mirrors Angular's SecurityContext enum (values from @angular/compiler) */
 export enum SecurityContext {
-  NONE = 0 as Angular.core.SecurityContext.NONE,
-  HTML = 1 as Angular.core.SecurityContext.HTML,
-  STYLE = 2 as Angular.core.SecurityContext.STYLE,
-  SCRIPT = 3 as Angular.core.SecurityContext.SCRIPT,
-  URL = 4 as Angular.core.SecurityContext.URL,
-  RESOURCE_URL = 5 as Angular.core.SecurityContext.RESOURCE_URL,
+  NONE = 0,
+  HTML = 1,
+  STYLE = 2,
+  SCRIPT = 3,
+  URL = 4,
+  RESOURCE_URL = 5,
 }
+
+/** Angular's own SecurityContext type, which its compiler does not export as a usable type */
+export type AngularSecurityContext = ConstructorParameters<typeof Angular.TmplAstBoundAttribute>[2];
 
 export type AngularAstNode = TmplAST | TmplAstNode;
 
