@@ -39,19 +39,26 @@ jobs:
         run: |
           git fetch origin --depth 1 ${{ github.ref_name }}
 
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
       - uses: actions/setup-node@v4
         with:
           node-version-file: package.json
           registry-url: 'https://registry.npmjs.org'
+          cache: pnpm
 
       # Ensure npm 11.5.1 or later is installed - required for OIDC
       - name: Update npm
         run: npm install -g npm@latest
 
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Build release artifact
-        run: |
-          cd packages/cli
-          npm run publish
+        run: pnpm run build
 
       - name: Get package version
         id: version
