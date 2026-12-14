@@ -7,8 +7,6 @@ export default mergeConfig(
   defineConfig({
     test: {
       include: ['src/**/*.{test,spec}.?(c|m)[jt]s?(x)'],
-      // Codemod versions without fixture scenarios have empty suites
-      passWithNoTests: true,
       coverage: {
         provider: 'v8',
         reporter: ['lcovonly', 'text'],
