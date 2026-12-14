@@ -1,4 +1,4 @@
-import { AstNode } from '@ag-grid-devtools/ast';
+import { AstNode } from '../ast';
 import {
   format,
   resolveConfig,

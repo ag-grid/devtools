@@ -1,4 +1,4 @@
-import { nonNull } from '@ag-grid-devtools/utils';
+import { nonNull } from '../utils';
 
 import {
   getLiteralPropertyKey,
@@ -430,7 +430,7 @@ interface PrecedingArrayItems extends PrecedingFields<PrecedingFieldsType.Array>
 }
 
 function getDestructuredPropertyPath(
-  propertyPath: NodePath<LVal>,
+  propertyPath: NodePath,
   id: Identifier,
   parentPattern: AccessorParentPattern,
 ): Array<AccessorKey> | null {

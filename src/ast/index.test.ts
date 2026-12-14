@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import * as lib from './lib';
+import * as lib from './index';
 
 test('module exports', () => {
   expect({ ...lib }).toEqual({

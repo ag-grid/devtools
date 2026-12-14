@@ -1,4 +1,4 @@
-import { type TransformManifest, type VersionManifest } from '@ag-grid-devtools/types';
+import { type TransformManifest, type VersionManifest } from '../../../types';
 
 const transforms: Array<TransformManifest> = [];
 

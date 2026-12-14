@@ -3,8 +3,8 @@ import {
   loadAstTransformExampleScenarios,
   memfs,
   type ExampleVitestHelpers,
-} from '@ag-grid-devtools/test-utils';
-import { UserConfig, type Codemod } from '@ag-grid-devtools/types';
+} from '../../../test';
+import { UserConfig, type Codemod } from '../../../types';
 
 export function loadCodemodExampleScenarios(
   scenariosPath: string,

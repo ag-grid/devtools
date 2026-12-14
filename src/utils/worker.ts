@@ -5,7 +5,7 @@ import {
   instantiateEnum,
   isEnumVariant,
   nonNull,
-} from '@ag-grid-devtools/utils';
+} from './index';
 import { Worker } from 'node:worker_threads';
 export { Worker, type WorkerOptions } from 'node:worker_threads';
 

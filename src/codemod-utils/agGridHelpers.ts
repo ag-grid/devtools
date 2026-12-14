@@ -17,14 +17,14 @@ import {
   type FsContext,
   type NodePath,
   type Types,
-} from '@ag-grid-devtools/ast';
+} from '../ast';
 import {
   Enum,
   nonNull,
   unreachable,
   type EnumOptions,
   type EnumVariant,
-} from '@ag-grid-devtools/utils';
+} from '../utils';
 
 import {
   Angular,
@@ -58,7 +58,7 @@ import {
   VueTemplateFormatter,
 } from './vueHelpers';
 import { VueComponentCliContext } from './transform';
-import { AgGridExportNames } from '@ag-grid-devtools/types';
+import { AgGridExportNames } from '../types';
 
 type AssignmentExpression = Types.AssignmentExpression;
 type CallExpression = Types.CallExpression;

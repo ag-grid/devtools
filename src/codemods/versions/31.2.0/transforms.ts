@@ -1,4 +1,4 @@
-import { type AstCliContext, type AstTransform } from '@ag-grid-devtools/ast';
+import { type AstCliContext, type AstTransform } from '../../../ast';
 
 import transformGridOptionsV31_2 from '../../transforms/transform-grid-options-v31-2';
 

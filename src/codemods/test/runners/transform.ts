@@ -2,15 +2,15 @@ import {
   type AstCliContext,
   type AstTransform,
   type AstTransformWithOptions,
-} from '@ag-grid-devtools/ast';
-import { transformFileAst } from '@ag-grid-devtools/codemod-utils';
+} from '../../../ast';
+import { transformFileAst } from '../../../codemod-utils';
 import {
   createMockFsHelpers,
   loadAstTransformExampleScenarios,
   memfs,
   type ExampleVitestHelpers,
-} from '@ag-grid-devtools/test-utils';
-import { UserConfig } from '@ag-grid-devtools/types';
+} from '../../../test';
+import { UserConfig } from '../../../types';
 
 export function loadTransformScenarios(
   scenariosPath: string,

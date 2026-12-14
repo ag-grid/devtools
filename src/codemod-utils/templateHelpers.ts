@@ -1,4 +1,4 @@
-import { Enum, VARIANT } from '@ag-grid-devtools/utils';
+import { Enum, VARIANT } from '../utils';
 
 export interface TemplateNode<T extends TNode, TRoot, TNode> {
   node: T;

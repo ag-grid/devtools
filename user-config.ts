@@ -5,7 +5,7 @@ import type {
   MatchGridImportArgs,
   MatchGridImportNameArgs,
   AgGridExportName,
-} from '@ag-grid-devtools/types';
+} from './src/types';
 
 export {
   UserConfig,

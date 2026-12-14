@@ -5,7 +5,7 @@ import { generate } from './generate';
 import { NodePath, getModuleRoot } from './parse';
 import { generateUniqueScopeBinding, getAccessorExpressionPaths } from './scope';
 import { AccessorKey, AccessorReference, type AccessorPath, type Types } from './types';
-import { match, unreachable } from '@ag-grid-devtools/utils';
+import { match, unreachable } from '../utils';
 import { OptionalMemberExpression } from '@babel/types';
 
 type Class = Types.Class;

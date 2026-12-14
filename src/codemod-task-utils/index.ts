@@ -1,3 +1,3 @@
-export * from './src/compose';
-export * from './src/task';
-export * from './src/worker';
+export * from './compose';
+export * from './task';
+export * from './worker';

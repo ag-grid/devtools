@@ -1,4 +1,4 @@
-import { type AstCliContext, type AstTransform } from '@ag-grid-devtools/ast';
+import { type AstCliContext, type AstTransform } from '../../../ast';
 
 import { jsCodeShiftTransform } from '../../plugins/jscodeshift';
 import { combinedTransform } from './transformers/combined-transform';

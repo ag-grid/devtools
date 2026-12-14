@@ -1,4 +1,4 @@
-import { type TransformManifest, type VersionManifest } from '@ag-grid-devtools/types';
+import { type TransformManifest, type VersionManifest } from '../../../types';
 
 import migrateLegacyColumnApiV31 from '../../transforms/migrate-legacy-column-api-v31/manifest';
 import migrateLegacyJsGridConstructorV31 from '../../transforms/migrate-legacy-js-grid-constructor-v31/manifest';

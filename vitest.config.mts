@@ -1,17 +1,20 @@
-import { join, resolve } from 'path';
-import { defineConfig, mergeConfig } from 'vitest/config';
-import { configDefaults } from 'vitest/config';
+import { configDefaults, defineConfig, mergeConfig } from 'vitest/config';
 
-import base from './vite.config.mts';
+import viteConfig from './vite.config.mts';
 
 export default mergeConfig(
-  base,
+  viteConfig,
   defineConfig({
     test: {
-      root: resolve(__dirname, '..', '..'),
-      include: [join(__dirname, '**/*.{test,spec}.?(c|m)[jt]s?(x)')],
-      exclude: [...configDefaults.exclude, join(__dirname, 'templates')],
+      include: ['src/**/*.{test,spec}.?(c|m)[jt]s?(x)'],
+      // Codemod versions without fixture scenarios have empty suites
       passWithNoTests: true,
+      coverage: {
+        provider: 'v8',
+        reporter: ['lcovonly', 'text'],
+        include: ['src/**', '*.ts'],
+        exclude: [...(configDefaults.coverage.exclude ?? []), '**/__fixtures__/**'],
+      },
     },
   }),
 );

@@ -1,4 +1,4 @@
-import { ast, generate, getModuleRoot, matchNode, pattern as p } from '@ag-grid-devtools/ast';
+import { ast, generate, getModuleRoot, matchNode, pattern as p } from '../ast';
 import { describe, expect, test } from 'vitest';
 
 import { getReactBoundElementRef } from './reactHelpers';

@@ -7,7 +7,7 @@ import {
   type Types,
 } from './types';
 import { getOptionalNodeFieldValue, getStaticPropertyKey, node as t } from './node';
-import { Enum, EnumVariant, match } from '@ag-grid-devtools/utils';
+import { Enum, EnumVariant, match } from '../utils';
 import {
   Framework,
   MatchGridImportNameArgs,
@@ -15,7 +15,7 @@ import {
   KnownExportName,
   AgGridExportNames,
   isAgGridExportName,
-} from '@ag-grid-devtools/types';
+} from '../types';
 
 type CallExpression = Types.CallExpression;
 type Expression = Types.Expression;

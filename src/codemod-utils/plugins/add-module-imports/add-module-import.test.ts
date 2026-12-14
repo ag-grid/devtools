@@ -1,4 +1,4 @@
-import { ast } from '@ag-grid-devtools/ast';
+import { ast } from '../../../ast';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, onTestFinished, test } from 'vitest';

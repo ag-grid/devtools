@@ -7,7 +7,7 @@ import {
   type FileMetadata,
   type ParserOptions,
   type ParserPlugin,
-} from '@ag-grid-devtools/ast';
+} from '../ast';
 import { parse, print, type Options } from 'recast';
 
 export interface BabelTransformJsOptions {

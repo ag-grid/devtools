@@ -1,4 +1,4 @@
-import { type FsUtils } from '@ag-grid-devtools/types';
+import { type FsUtils } from '../types';
 import { fs as memfs } from 'memfs';
 export { fs as memfs, vol } from 'memfs';
 

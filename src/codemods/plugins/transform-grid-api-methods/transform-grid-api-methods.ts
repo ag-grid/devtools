@@ -14,10 +14,10 @@ import {
   NodeMatcher,
   NodePath,
   AstTransformContext,
-} from '@ag-grid-devtools/ast';
-import { isGridApiReference } from '@ag-grid-devtools/codemod-utils';
-import { VueComponentCliContext } from '@ag-grid-devtools/codemod-utils/src/transform';
-import { nonNull } from '@ag-grid-devtools/utils';
+} from '../../../ast';
+import { isGridApiReference } from '../../../codemod-utils';
+import { VueComponentCliContext } from '../../../codemod-utils/transform';
+import { nonNull } from '../../../utils';
 
 type Expression = Types.Expression;
 type ContextInput = AstTransformContext<AstCliContext & VueComponentCliContext>;

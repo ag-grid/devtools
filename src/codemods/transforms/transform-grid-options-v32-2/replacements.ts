@@ -14,7 +14,7 @@ import {
   transformPropertyValue,
   type CodemodObjectPropertyReplacement,
 } from '../../plugins/transform-grid-options/transform-grid-options';
-import { ast, AstCliContext, AstTransformContext, Types as t } from '@ag-grid-devtools/ast';
+import { ast, AstCliContext, AstTransformContext, Types as t } from '../../../ast';
 
 const MIGRATION_URL = 'https://ag-grid.com/javascript-data-grid/upgrading-to-ag-grid-32-2/';
 

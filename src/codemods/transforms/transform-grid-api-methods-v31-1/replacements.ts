@@ -7,7 +7,7 @@ import {
   template,
   type Types,
   getStaticPropertyKey,
-} from '@ag-grid-devtools/ast';
+} from '../../../ast';
 import {
   type GridApiDeprecation,
   type GridApiReplacement,

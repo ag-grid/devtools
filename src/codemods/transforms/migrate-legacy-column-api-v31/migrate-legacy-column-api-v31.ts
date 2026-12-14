@@ -5,8 +5,8 @@ import {
   type AstTransform,
   type NodePath,
   type Types,
-} from '@ag-grid-devtools/ast';
-import { isColumnApiReference } from '@ag-grid-devtools/codemod-utils';
+} from '../../../ast';
+import { isColumnApiReference } from '../../../codemod-utils';
 
 type Expression = Types.Expression;
 type Identifier = Types.Identifier;

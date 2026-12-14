@@ -15,10 +15,10 @@ import {
   type Types,
   getNamedObjectLiteralStaticProperty,
   NodePath,
-} from '@ag-grid-devtools/ast';
-import { AG_GRID_JS_PACKAGE_NAME_MATCHER } from '@ag-grid-devtools/codemod-utils';
-import { AgGridExportNames } from '@ag-grid-devtools/types';
-import { match, nonNull } from '@ag-grid-devtools/utils';
+} from '../../../ast';
+import { AG_GRID_JS_PACKAGE_NAME_MATCHER } from '../../../codemod-utils';
+import { AgGridExportNames } from '../../../types';
+import { match, nonNull } from '../../../utils';
 
 type Expression = Types.Expression;
 type Identifier = Types.Identifier;

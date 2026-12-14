@@ -1,5 +1,5 @@
 import j, { Collection } from 'jscodeshift';
-import { AstCliContext, AstTransform, NodePath, Node } from '@ag-grid-devtools/ast';
+import { AstCliContext, AstTransform, NodePath, Node } from '../../../ast';
 
 export type ErrorSpec = { path: j.ASTPath<j.Node>; message: string };
 

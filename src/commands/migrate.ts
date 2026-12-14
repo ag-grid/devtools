@@ -2,25 +2,25 @@ import {
   composeCodemods,
   createCodemodTask,
   loadUserConfig,
-} from '@ag-grid-devtools/codemod-task-utils';
+} from '../codemod-task-utils';
 import {
   Codemod,
   CodemodTaskInput,
   CodemodTaskWorkerResult,
   TaskRunnerEnvironment,
   type VersionManifest,
-} from '@ag-grid-devtools/types';
+} from '../types';
 import codemods from '../codemods/lib';
 
-import { nonNull } from '@ag-grid-devtools/utils';
-import { createFsHelpers } from '@ag-grid-devtools/worker-utils';
+import { nonNull } from '../utils';
+import { createFsHelpers } from '../worker-utils';
 import { createTwoFilesPatch } from 'diff';
 import { cpus } from 'node:os';
 import { Writable } from 'node:stream';
 import { dirname, join, resolve as pathResolve } from 'node:path';
 import semver from 'semver';
 
-import { dynamicRequire } from '@ag-grid-devtools/utils';
+import { dynamicRequire } from '../utils';
 import { relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type CliEnv, type CliOptions } from '../types/cli';

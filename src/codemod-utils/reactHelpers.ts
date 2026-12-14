@@ -1,4 +1,4 @@
-import { type Binding, type NodePath, type Types } from '@ag-grid-devtools/ast';
+import { type Binding, type NodePath, type Types } from '../ast';
 
 type JSXElement = Types.JSXElement;
 

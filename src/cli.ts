@@ -1,4 +1,4 @@
-import { Enum, dynamicRequire, match } from '@ag-grid-devtools/utils';
+import { Enum, dynamicRequire, match } from './utils';
 import path from 'path';
 import {
   parseArgs as parseMigrateCommandArgs,

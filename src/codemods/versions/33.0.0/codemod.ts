@@ -1,10 +1,10 @@
-import { transformFileAst } from '@ag-grid-devtools/codemod-utils';
+import { transformFileAst } from '../../../codemod-utils';
 import {
   type Codemod,
   type CodemodInput,
   type CodemodOptions,
   type CodemodResult,
-} from '@ag-grid-devtools/types';
+} from '../../../types';
 
 import transforms from './transforms';
 

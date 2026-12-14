@@ -7,8 +7,8 @@ import {
   type AstTransformWithOptions,
   type NodePath,
   type ParserOptions,
-} from '@ag-grid-devtools/ast';
-import { partition } from '@ag-grid-devtools/utils';
+} from '../../ast';
+import { partition } from '../../utils';
 
 import { type AstTransformOptions } from '../types';
 import {

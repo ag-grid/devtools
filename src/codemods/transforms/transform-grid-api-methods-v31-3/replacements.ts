@@ -1,4 +1,4 @@
-import { ast, matchNode, pattern as p, replace, node as t, template } from '@ag-grid-devtools/ast';
+import { ast, matchNode, pattern as p, replace, node as t, template } from '../../../ast';
 import {
   type GridApiDeprecation,
   type GridApiReplacement,

@@ -3,7 +3,7 @@ import type {
   FsUtils,
   MatchGridImportArgs,
   MatchGridImportNameArgs,
-} from '@ag-grid-devtools/types';
+} from '../../types';
 import type { NodePath, PluginObj, PluginPass, Visitor } from '@babel/core';
 import type * as BabelCore from '@babel/core';
 

@@ -3,12 +3,12 @@ import {
   type CodemodTask,
   type CodemodTaskInput,
   type FsUtils,
-} from '@ag-grid-devtools/types';
+} from '../types';
 import {
   configureWorkerTask,
   createFsHelpers,
   initTaskWorker,
-} from '@ag-grid-devtools/worker-utils';
+} from '../worker-utils';
 
 export function initCodemodTaskWorker(
   task: CodemodTask,

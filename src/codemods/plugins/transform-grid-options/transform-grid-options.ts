@@ -13,7 +13,7 @@ import {
   type AstTransformContext,
   type NodePath,
   type Types,
-} from '@ag-grid-devtools/ast';
+} from '../../../ast';
 import {
   Angular,
   BindingType,
@@ -46,8 +46,8 @@ import {
   type PropertyAssignmentNode,
   type PropertyInitializerNode,
   type VueTemplateNode,
-} from '@ag-grid-devtools/codemod-utils';
-import { Enum, match, nonNull, unreachable } from '@ag-grid-devtools/utils';
+} from '../../../codemod-utils';
+import { Enum, match, nonNull, unreachable } from '../../../utils';
 
 type AssignmentExpression = Types.AssignmentExpression;
 type Class = Types.Class;

@@ -4,7 +4,7 @@ import {
   node as t,
   type NodePath,
   type Types,
-} from '@ag-grid-devtools/ast';
+} from '../../../ast';
 import {
   CodemodObjectPropertyReplacement,
   ObjectPropertyValue,

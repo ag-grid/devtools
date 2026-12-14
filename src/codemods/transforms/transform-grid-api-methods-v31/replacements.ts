@@ -1,4 +1,4 @@
-import { ast, matchNode, pattern as p, replace, template } from '@ag-grid-devtools/ast';
+import { ast, matchNode, pattern as p, replace, template } from '../../../ast';
 import {
   getGridOptionSetterReplacements,
   invertBooleanValue,

@@ -1,4 +1,4 @@
-import { AstCliContext, AstTransform } from '@ag-grid-devtools/ast';
+import { AstCliContext, AstTransform } from '../../../ast';
 
 import migrateLegacyJsGridConstructor from '../../transforms/migrate-legacy-js-grid-constructor-v31';
 import migrateLegacyColumnApi from '../../transforms/migrate-legacy-column-api-v31';

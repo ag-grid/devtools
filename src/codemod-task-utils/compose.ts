@@ -1,4 +1,4 @@
-import type { Codemod, CodemodResult, CodemodTaskResult } from '@ag-grid-devtools/types';
+import type { Codemod, CodemodResult, CodemodTaskResult } from '../types';
 
 export function composeCodemods(codemods: Array<Codemod>): Codemod {
   return (input, runner): CodemodResult => {

@@ -1,4 +1,4 @@
-import { nonNull } from '@ag-grid-devtools/utils';
+import { nonNull } from './index';
 import { execCommand } from './exec';
 
 const GIT_STATUS_LINE_REGEX = /^\s*([^ ]+)\s*(.*)$/;

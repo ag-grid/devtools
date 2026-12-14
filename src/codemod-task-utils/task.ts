@@ -5,8 +5,8 @@ import {
   type CodemodTaskInput,
   type CodemodTaskResult,
   type TaskRunnerEnvironment,
-} from '@ag-grid-devtools/types';
-import { dynamicRequire } from '@ag-grid-devtools/utils';
+} from '../types';
+import { dynamicRequire } from '../utils';
 
 export function createCodemodTask(
   codemod: Codemod,

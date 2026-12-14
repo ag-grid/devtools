@@ -4,7 +4,7 @@ import {
   type AstTransform,
   type AstTransformResult,
   type AstTransformWithOptions,
-} from '@ag-grid-devtools/ast';
+} from '../../ast';
 
 import { type AstTransformOptions } from '../types';
 import {

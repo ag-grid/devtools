@@ -9,8 +9,8 @@ import {
   type Types,
   type TransformContext,
   type ImportedModuleMatcher,
-} from '@ag-grid-devtools/ast';
-import { Enum, match } from '@ag-grid-devtools/utils';
+} from '../ast';
+import { Enum, match } from '../utils';
 import {
   RecursiveAstVisitor,
   TmplAstRecursiveVisitor,

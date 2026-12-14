@@ -1,2 +1,2 @@
-export * from './src/fs';
-export * from './src/worker';
+export * from './fs';
+export * from './worker';

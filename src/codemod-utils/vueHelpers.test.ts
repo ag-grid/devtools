@@ -1,4 +1,4 @@
-import { nonNull } from '@ag-grid-devtools/utils';
+import { nonNull } from '../utils';
 import { describe, expect, test } from 'vitest';
 
 import {

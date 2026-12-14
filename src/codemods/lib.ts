@@ -1,4 +1,4 @@
-import { type PackageManifest } from '@ag-grid-devtools/types';
+import { type PackageManifest } from '../types';
 
 import versions from './versions/manifest';
 

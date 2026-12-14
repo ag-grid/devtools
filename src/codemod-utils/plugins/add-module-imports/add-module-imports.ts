@@ -1,4 +1,4 @@
-import { type BabelPlugin, type Types } from '@ag-grid-devtools/ast';
+import { type BabelPlugin, type Types } from '../../../ast';
 
 type ImportDeclaration = Types.ImportDeclaration;
 

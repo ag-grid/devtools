@@ -3,7 +3,7 @@ import {
   type Task,
   type TaskRunnerEnvironment,
   type WorkerTaskConfig,
-} from '@ag-grid-devtools/types';
+} from '../types';
 import { isMainThread, parentPort } from 'node:worker_threads';
 
 export function configureWorkerTask<T extends Task<I, O>, I, O>(

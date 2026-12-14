@@ -9,8 +9,8 @@ import {
   type AstNode,
   type NodePath,
   type Types,
-} from '@ag-grid-devtools/ast';
-import { dynamicRequire, nonNull } from '@ag-grid-devtools/utils';
+} from '../ast';
+import { dynamicRequire, nonNull } from '../utils';
 import { parse } from 'vue-eslint-parser';
 import { AST } from 'vue-eslint-parser';
 import {

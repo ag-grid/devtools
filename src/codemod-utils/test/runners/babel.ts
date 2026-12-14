@@ -1,8 +1,8 @@
-import { BabelPlugin, BabelPluginWithOptions, ParserOptions } from '@ag-grid-devtools/ast';
+import { BabelPlugin, BabelPluginWithOptions, ParserOptions } from '../../../ast';
 import {
   loadAstTransformExampleScenarios,
   type ExampleVitestHelpers,
-} from '@ag-grid-devtools/test-utils';
+} from '../../../test';
 import { applyBabelTransform } from '../../babelHelpers';
 
 export interface BabelTransformExampleScenarioOptions {

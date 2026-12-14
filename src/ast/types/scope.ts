@@ -1,4 +1,4 @@
-import { Enum, EnumVariant, VARIANT } from '@ag-grid-devtools/utils';
+import { Enum, EnumVariant, VARIANT } from '../../utils';
 import { type AstNode } from './ast';
 import { type Types } from './node';
 import { type Binding, type NodePath } from './transform';

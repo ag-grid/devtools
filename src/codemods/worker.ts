@@ -4,9 +4,9 @@ import {
   createCodemodTask,
   initCodemodTaskWorker,
   loadUserConfig,
-} from '@ag-grid-devtools/codemod-task-utils';
-import type { Codemod } from '@ag-grid-devtools/types';
-import { dynamicRequire } from '@ag-grid-devtools/utils';
+} from '../codemod-task-utils';
+import type { Codemod } from '../types';
+import { dynamicRequire } from '../utils';
 
 if (isMainThread) throw new Error('This module must be run in a worker thread');
 

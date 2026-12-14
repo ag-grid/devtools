@@ -10,9 +10,9 @@ import {
   type FsContext,
   type NodePath,
   type Types,
-} from '@ag-grid-devtools/ast';
-import { createMockFsHelpers, memfs, vol } from '@ag-grid-devtools/test-utils';
-import { unreachable } from '@ag-grid-devtools/utils';
+} from '../ast';
+import { createMockFsHelpers, memfs, vol } from '../test';
+import { unreachable } from '../utils';
 import { describe, expect, test, beforeEach, afterEach } from 'vitest';
 
 import {
@@ -23,7 +23,7 @@ import {
 } from './agGridHelpers';
 import { getAngularTemplateRootElements } from './angularHelpers';
 import { AST, VueTemplateNode } from './vueHelpers';
-import { UserConfig } from '@ag-grid-devtools/types';
+import { UserConfig } from '../types';
 
 type Class = Types.Class;
 type ClassMethod = Types.ClassMethod;

@@ -3,7 +3,7 @@ import {
   type AstTransform,
   type AstTransformResult,
   type AstTransformWithOptions,
-} from '@ag-grid-devtools/ast';
+} from '../ast';
 import { extname } from 'node:path';
 
 import { type BabelTransformJsOptions } from './babelHelpers';

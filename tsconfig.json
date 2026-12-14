@@ -1,4 +1,16 @@
 {
-  "extends": "../build-config/templates/tsc/tsconfig.json",
-  "include": ["src", "index.ts", "user-config.ts", "*.config.mts", "package.json"]
+  "compilerOptions": {
+    "noEmit": true,
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "module": "ESNext",
+    "lib": ["ES2022"],
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "strict": true
+  },
+  "include": ["src", "*.ts", "*.mts", "package.json"]
 }

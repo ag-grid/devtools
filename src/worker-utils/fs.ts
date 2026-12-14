@@ -1,4 +1,4 @@
-import { FsUtils } from '@ag-grid-devtools/types';
+import { FsUtils } from '../types';
 import gracefulFs from 'graceful-fs';
 import { promisify } from 'node:util';
 

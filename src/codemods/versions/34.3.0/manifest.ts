@@ -1,4 +1,4 @@
-import { type TransformManifest, type VersionManifest } from '@ag-grid-devtools/types';
+import { type TransformManifest, type VersionManifest } from '../../../types';
 
 import transformGridOptionsV34_3 from '../../transforms/transform-grid-options-v34-3/manifest.ts';
 

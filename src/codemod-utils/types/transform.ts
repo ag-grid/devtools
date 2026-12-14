@@ -1,5 +1,5 @@
-import { type FileMetadata } from '@ag-grid-devtools/ast';
-import { type UserConfig, type FsUtils } from '@ag-grid-devtools/types';
+import { type FileMetadata } from '../../ast';
+import { type UserConfig, type FsUtils } from '../../types';
 
 export type AstTransformOptions = FileMetadata & AstTransformCliOptions;
 
