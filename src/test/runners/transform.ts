@@ -1,5 +1,9 @@
+import { createRequire } from 'node:module';
 import { withErrorPrefix } from '../error';
 import { loadExampleScenarios, type ExampleVitestHelpers } from './example';
+
+// Loads the expected errors and warnings fixtures, which are CommonJS modules
+const require = createRequire(import.meta.url);
 
 export interface AstTransformExampleScenarioData<O extends object = object> {
   input: string;

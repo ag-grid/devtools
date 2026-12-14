@@ -383,14 +383,14 @@ export function isTypedAngularAstNode<T extends TmplAstNode>(
   nodeType: AngularTemplateNodeType<T>,
   node: AngularAstNode,
 ): node is T {
-  return !isAngularAstRootNode(node) && node.constructor.name === (nodeType as Function).name;
+  return !isAngularAstRootNode(node) && node.constructor.name === (nodeType as { name: string }).name;
 }
 
 export function isTypedAngularExpressionNode<T extends Angular.AST>(
   nodeType: AngularExpressionNodeType<T>,
   node: Angular.AST,
 ): node is T {
-  return node.constructor.name === (nodeType as Function).name;
+  return node.constructor.name === (nodeType as { name: string }).name;
 }
 
 export function isTypedAngularTemplateNode<T extends TmplAstNode>(

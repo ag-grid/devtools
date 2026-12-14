@@ -150,6 +150,6 @@ function loadJsonFile<T = unknown>(path: string): T {
   try {
     return JSON.parse(json);
   } catch (error) {
-    throw new Error(`Invalid JSON file: ${path}`);
+    throw new Error(`Invalid JSON file: ${path}`, { cause: error });
   }
 }

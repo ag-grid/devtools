@@ -40,7 +40,7 @@ function parseMainThreadTaskInput(env: Pick<NodeJS.Process, 'argv' | 'env'>): Co
 
 function parseWorkerThreadTaskInput(data: unknown): CodemodTaskInput {
   if (!data || typeof data !== 'object') throw new Error('Invalid task input');
-  let { inputFilePath, userConfigPath, dryRun } = data as Record<string, unknown>;
+  const { inputFilePath, userConfigPath, dryRun } = data as Record<string, unknown>;
   if (typeof inputFilePath !== 'string') {
     throw new Error(`Invalid inputFilePath field value: ${JSON.stringify(inputFilePath)}`);
   }

@@ -30,7 +30,7 @@ export const dynamicRequire = {
         break;
       }
       tryAddNodeModulePath(pathJoin(currentDir, 'node_modules'));
-      let parentDir = dirname(currentDir);
+      const parentDir = dirname(currentDir);
       if (parentDir === currentDir) {
         break;
       }

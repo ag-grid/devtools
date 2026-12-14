@@ -3,7 +3,7 @@ export const VARIANT: unique symbol = Symbol();
 export type EnumDiscriminantKey = typeof VARIANT;
 
 export type Enum<V extends { [K in keyof V]: object | void }> = {
-  [K in keyof V]: { [VARIANT]: K } & (V[K] extends object ? V[K] : {});
+  [K in keyof V]: { [VARIANT]: K } & (V[K] extends object ? V[K] : unknown);
 }[keyof V];
 
 export const Enum = {

@@ -51,7 +51,7 @@ export function transformJsUnknownFile(
   });
 }
 
-function transformJsFile<S>(
+function transformJsFile(
   source: string,
   transforms: Array<AstTransform<AstCliContext> | AstTransformWithOptions<AstCliContext>>,
   options: AstTransformOptions &

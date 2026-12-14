@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync, type Stats } from 'node:fs';
+import { readdirSync, statSync, type Stats } from 'node:fs';
 import { basename, join, sep } from 'node:path';
 import { withErrorPrefix } from './error';
 
@@ -11,7 +11,7 @@ export function loadScenarios<I, O>(
     test?: (filename: string) => boolean;
     loader: ScenarioLoader<I, O>;
     runner: ScenarioRunner<I, O>;
-    describe: (name: string | Function, fn: () => void) => void;
+    describe: (name: string, fn: () => void) => void;
     manifest?: string;
   },
 ) {

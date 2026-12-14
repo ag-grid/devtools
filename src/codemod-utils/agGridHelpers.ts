@@ -70,7 +70,6 @@ type Identifier = Types.Identifier;
 type JSXAttribute = Types.JSXAttribute;
 type JSXElement = Types.JSXElement;
 type JSXExpressionContainer = Types.JSXExpressionContainer;
-type JSXIdentifier = Types.JSXIdentifier;
 type JSXSpreadAttribute = Types.JSXSpreadAttribute;
 type MemberExpression = Types.MemberExpression;
 type OptionalMemberExpression = Types.OptionalMemberExpression;
@@ -1291,19 +1290,6 @@ function isAgGridVueComponentImportReference(
   );
   if (!importDeclaration) return false;
   return true;
-}
-
-function getJsxAttributeName(
-  attribute: NodePath<JSXAttribute | JSXSpreadAttribute>,
-): NodePath<JSXIdentifier> | null {
-  if (attribute.isJSXSpreadAttribute()) {
-    return null;
-  } else if (attribute.isJSXAttribute()) {
-    const value = attribute.get('name');
-    if (value.isJSXIdentifier()) return value;
-    return null;
-  }
-  return null;
 }
 
 function getJsxAttributeValue(

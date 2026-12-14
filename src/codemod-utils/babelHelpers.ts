@@ -59,7 +59,7 @@ export function applyBabelTransform<S, T extends object = object>(
   return transformedSource;
 }
 
-export function parseBabelAst<S, T extends object = object>(
+export function parseBabelAst(
   source: string,
   context: FileMetadata &
     BabelTransformJsOptions &

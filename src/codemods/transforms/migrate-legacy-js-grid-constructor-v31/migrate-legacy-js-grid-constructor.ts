@@ -93,7 +93,7 @@ const transform: AstTransform<AstCliContext> = function migrateLegacyJsGridConst
         const updatedConstructorClass = match(legacyGridApiImport.binding, {
           Module: ({ declaration, accessor }) =>
             match(accessor, {
-              Named: ({}) => {
+              Named: () => {
                 const existingConstructorImport = findNamedModuleImport(
                   declaration.node,
                   updatedConstructorExportName,

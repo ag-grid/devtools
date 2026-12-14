@@ -1,7 +1,6 @@
 import { readFile, cp, mkdir, rm, writeFile } from 'fs/promises';
 import { fileURLToPath } from 'url';
 import path from 'path';
-import { dynamicRequire } from '../../utils';
 import prettier from 'prettier';
 import { CliOptions } from '../../types/cli';
 import { execCommand } from '../../utils/exec';

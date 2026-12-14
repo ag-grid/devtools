@@ -468,18 +468,6 @@ function parseObjectPropertyAssignmentAccessor(
   }
 }
 
-function parseNamedPropertyAccessor(accessor: AccessorKey): PropertyAccessor | null {
-  return match(accessor, {
-    Property: ({ name }) => ({ key: t.identifier(name), computed: false }),
-    PrivateField: ({ name }) => ({ key: t.privateName(t.identifier(name)), computed: false }),
-    Index: ({ index }) => ({ key: t.numericLiteral(index), computed: true }),
-    Computed: ({ expression }) => ({ key: expression.node, computed: true }),
-    // FIXME: support property renaming in object/array rest elements
-    ObjectRest: ({}) => null,
-    ArrayRest: ({}) => null,
-  });
-}
-
 function parseGridOptionVueAttributeAccessor(
   attribute: VAttribute | VDirective,
 ): PropertyAccessor | null {
@@ -847,7 +835,7 @@ export function migrateDeepProperty<S extends AstTransformContext<AstCliContext>
         value = innerExpression as NodePath<Expression>;
       }
       // At this point, after the above clauses, we know `value` can only be `NodePath<Expression>`
-      let updatedValue = transform.jsxAttribute(
+      const updatedValue = transform.jsxAttribute(
         value as NodePath<Expression>,
         element,
         node,
@@ -1211,14 +1199,6 @@ function parseAngularAttributeAccessor(
   >,
 ): PropertyAccessor {
   return { key: t.identifier(attribute.node.name), computed: false };
-}
-
-function getDynamicPropertyAssignmentTarget(
-  path: NodePath<AssignmentExpression>,
-): NodePath<Expression> | null {
-  const target = path.get('left');
-  if (!target.isMemberExpression() && !target.isOptionalMemberExpression()) return null;
-  return target.get('object') as NodePath<Expression>;
 }
 
 function arePropertyAccessorsEqual(left: PropertyAccessor, right: PropertyAccessor): boolean {

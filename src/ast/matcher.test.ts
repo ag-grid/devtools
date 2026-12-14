@@ -19,12 +19,12 @@ test('basic expression matching', () => {
   firstStatement.assertExpressionStatement();
   const expression = firstStatement.get('expression');
   {
-    const matcher = matchNode(({}) => ast.expression`foo.bar = baz`, {});
+    const matcher = matchNode(() => ast.expression`foo.bar = baz`, {});
     const result = matcher.match(expression);
     expect(result).toEqual({});
   }
   {
-    const matcher = matchNode(({}) => ast.expression`foo.bar = qux`, {});
+    const matcher = matchNode(() => ast.expression`foo.bar = qux`, {});
     const result = matcher.match(expression);
     expect(result).toBeNull();
   }

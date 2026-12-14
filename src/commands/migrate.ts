@@ -418,7 +418,8 @@ async function migrate(
     skipVersionCheck,
     charts,
   } = args;
-  let { cwd, env, stdio } = options;
+  const { env, stdio } = options;
+  let { cwd } = options;
   const { stdout } = stdio;
   // --list-changed-files discards all log output, leaving only the file names written to stdout
   const stderr = listChangedFiles
@@ -451,7 +452,7 @@ async function migrate(
     ? (await getGitSourceFiles(gitRoot)).map((path) => resolve(gitRoot, path))
     : null;
 
-  let skipFiles = new Set<string>();
+  const skipFiles = new Set<string>();
   if (userConfigPath) {
     skipFiles.add(userConfigPath);
   }
@@ -466,7 +467,7 @@ async function migrate(
 
   if (!allowUntracked) {
     const trackedFilePaths = gitSourceFilePaths ? new Set(gitSourceFilePaths) : null;
-    let untrackedInputFiles = trackedFilePaths
+    const untrackedInputFiles = trackedFilePaths
       ? inputFilePaths.filter((path) => !trackedFilePaths.has(path))
       : inputFilePaths;
 
@@ -595,7 +596,7 @@ async function migrate(
         }
 
         // Create a worker pool to run the codemods in parallel
-        let scriptPath: string | URL = dynamicRequire.resolve(WORKER_PATH, import.meta);
+        const scriptPath: string | URL = dynamicRequire.resolve(WORKER_PATH, import.meta);
 
         // This will be true if we are trying to run from the codemod repo source code using tsx or vitest
         const isTsSourceCodeWorker = scriptPath.endsWith('.ts');

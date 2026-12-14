@@ -27,7 +27,6 @@ type FunctionParent = Types.FunctionParent;
 type Identifier = Types.Identifier;
 type Literal = Types.Literal;
 type Method = Types.Method;
-type LVal = Types.LVal;
 type MemberExpression = Types.MemberExpression;
 type OptionalMemberExpression = Types.OptionalMemberExpression;
 type ObjectExpression = Types.ObjectExpression;

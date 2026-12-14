@@ -1,5 +1,4 @@
 import { Enum, dynamicRequire, match } from './utils';
-import path from 'path';
 import {
   parseArgs as parseMigrateCommandArgs,
   cli as migrate,

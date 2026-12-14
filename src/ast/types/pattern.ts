@@ -19,19 +19,19 @@ export interface TypedPlaceholder<T extends PlaceholderType> extends Placeholder
 
 export type PatternVariables<P> = { [K in keyof P]: PatternPlaceholder<PlaceholderType, AstNode> };
 
-export type PatternVariablePlaceholders<P extends {}> = {
+export type PatternVariablePlaceholders<P extends object> = {
   [K in keyof P]: P[K] extends PatternPlaceholder<infer T extends PlaceholderType, AstNode>
     ? TypedPlaceholder<T>
     : never;
 };
 
-export type PatternVariableValues<P extends {}> = {
+export type PatternVariableValues<P extends object> = {
   [K in keyof P]: P[K] extends PatternPlaceholder<PlaceholderType, infer T extends AstNode>
     ? NodePath<T>
     : never;
 };
 
-export type PatternVariableNodes<P extends {}> = {
+export type PatternVariableNodes<P extends object> = {
   [K in keyof P]: P[K] extends PatternPlaceholder<PlaceholderType, infer T extends AstNode>
     ? T
     : never;

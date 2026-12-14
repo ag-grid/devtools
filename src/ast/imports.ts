@@ -353,7 +353,7 @@ export function getNamedModuleImportExpression(
               local: null,
             }),
           }),
-        UmdGlobal: ({}) =>
+        UmdGlobal: () =>
           NamedImportBinding.UmdGlobal({
             accessor: NamedUmdImportBindingAccessor.Namespaced({
               accessor: expression,
@@ -585,27 +585,6 @@ function getNamedUmdImportBinding(
   return null;
 }
 
-function getNamedUmdImportBindingCommonJsSpecifier(
-  binding: Binding,
-  target: NodePath<Types.VariableDeclarator>,
-) {
-  const exportAccessors = target.get('id');
-  if (!exportAccessors.isObjectPattern()) return null;
-  const exportAccessor = exportAccessors
-    .get('properties')
-    .filter((property): property is NodePath<ObjectProperty> => property.isObjectProperty())
-    .find((property) => {
-      const local = property.get('value');
-      return local.isIdentifier() && local.node.name === binding.identifier.name;
-    });
-  if (!exportAccessor) return null;
-  const local = exportAccessor.get('value');
-  if (!local.isIdentifier()) return null;
-  const importedKey = exportAccessor.get('key');
-  const computed = exportAccessor.node.computed;
-  return getStaticPropertyKey(importedKey.node, computed);
-}
-
 export interface NamedPackageNamespaceImport {
   binding: PackageNamespaceImportBinding;
   importMatcherResult: ImportMatcherResult;
@@ -676,7 +655,7 @@ export function getNamedPackageNamespaceImportExpression(
             specifier,
             local: expression,
           }),
-        UmdGlobal: ({}) => PackageNamespaceImportBinding.UmdGlobal({ local: expression }),
+        UmdGlobal: () => PackageNamespaceImportBinding.UmdGlobal({ local: expression }),
       }),
       importMatcherResult: packageNamespaceImport.importMatcherResult,
     };

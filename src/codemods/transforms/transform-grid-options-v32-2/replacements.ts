@@ -1,5 +1,4 @@
 import {
-  frameworkWarning,
   getManualInterventionMessage,
   isNonNullJsxPropertyValue,
   migrateDeepProperty,
@@ -101,25 +100,6 @@ export const replacements: Array<CodemodObjectPropertyReplacement> = transformOb
   ),
 });
 
-function transformFillHandle(value: ObjectPropertyValue): t.Expression | null {
-  if (value.isBooleanLiteral()) {
-    if (value.node.value) {
-      return ast.expression`'fill'`;
-    }
-  }
-
-  return null;
-}
-
-function transformRangeHandle(value: ObjectPropertyValue): t.Expression | null {
-  if (value.isBooleanLiteral()) {
-    if (value.node.value) {
-      return ast.expression`'range'`;
-    }
-  }
-  return null;
-}
-
 function transformRowSelection(value: ObjectPropertyValue): t.Expression | null {
   if (value.isStringLiteral()) {
     switch (value.node.value) {
@@ -129,16 +109,6 @@ function transformRowSelection(value: ObjectPropertyValue): t.Expression | null 
         return ast.expression`'multiRow'`;
       default:
         break;
-    }
-  }
-
-  return null;
-}
-
-function transformCellSelection(value: ObjectPropertyValue): t.Expression | null {
-  if (value.isBooleanLiteral()) {
-    if (value.node.value) {
-      return ast.expression`'cell'`;
     }
   }
 

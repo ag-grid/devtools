@@ -33,11 +33,11 @@ export const highlightStyle: JSCodeShiftTransformer = (root) => {
       ),
     );
 
-    let marker = sparklineOption.find(j.ObjectProperty, { key: { name: 'marker' } });
+    const marker = sparklineOption.find(j.ObjectProperty, { key: { name: 'marker' } });
 
     if (marker.length === 0) {
       // create new marker object
-      marker = highlightStyle.insertAfter(
+      highlightStyle.insertAfter(
         j.property('init', j.identifier('marker'), j.objectExpression([itemStyler])),
       );
     } else {

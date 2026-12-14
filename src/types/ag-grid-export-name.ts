@@ -17,20 +17,18 @@ enum agGridKnownExportNames {
   AgGridVue,
 }
 
-enum knownOtherExportNames {
+type KnownOtherExportName =
   /** From angular component */
-  Component,
-
+  | 'Component'
   /** From angular core */
-  ViewChild,
-}
+  | 'ViewChild';
 
 /**
  * The list of all known names exported by ag-grid used in various codemods.
  */
 export type AgGridExportName = keyof typeof agGridKnownExportNames;
 
-export type KnownExportName = AgGridExportName | keyof typeof knownOtherExportNames;
+export type KnownExportName = AgGridExportName | KnownOtherExportName;
 
 export const AgGridExportNames: Record<AgGridExportName, AgGridExportName> = Object.keys(
   agGridKnownExportNames,

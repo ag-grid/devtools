@@ -17,7 +17,6 @@ import {
 } from '../../../ast';
 import { isGridApiReference } from '../../../codemod-utils';
 import { VueComponentCliContext } from '../../../codemod-utils/transform';
-import { nonNull } from '../../../utils';
 
 type Expression = Types.Expression;
 type ContextInput = AstTransformContext<AstCliContext & VueComponentCliContext>;

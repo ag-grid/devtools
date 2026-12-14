@@ -3,9 +3,9 @@ import { describe, expect, test } from 'vitest';
 import * as ast from './ast';
 import { generate } from './generate';
 import { NodePath, getModuleRoot } from './parse';
-import { generateUniqueScopeBinding, getAccessorExpressionPaths } from './scope';
+import { getAccessorExpressionPaths } from './scope';
 import { AccessorKey, AccessorReference, type AccessorPath, type Types } from './types';
-import { match, unreachable } from '../utils';
+import { match } from '../utils';
 import { OptionalMemberExpression } from '@babel/types';
 
 type Class = Types.Class;
@@ -350,8 +350,8 @@ function formatValueAccessorKey(key: AccessorKey): string {
     Property: ({ name }) => `.${name}`,
     PrivateField: ({ name }) => `.#${name}`,
     Index: ({ index }) => `[${index}]`,
-    ObjectRest: ({}) => `[...]`,
-    ArrayRest: ({}) => `[...]`,
+    ObjectRest: () => `[...]`,
+    ArrayRest: () => `[...]`,
     Computed: ({ expression }) => `[${generate(expression.node)}]`,
   });
 }
@@ -408,14 +408,3 @@ function isPublicProperty(
   return true;
 }
 
-function formatLiteral(fieldName: NodePath<Types.Literal>): string {
-  if (fieldName.isStringLiteral()) return JSON.stringify(fieldName.node.value);
-  if (fieldName.isNumericLiteral()) return String(fieldName.node.value);
-  if (fieldName.isNullLiteral()) return String(null);
-  if (fieldName.isBooleanLiteral()) return String(fieldName.node.value);
-  if (fieldName.isRegExpLiteral()) return '..';
-  if (fieldName.isTemplateLiteral()) return '..';
-  if (fieldName.isBigIntLiteral()) return String(fieldName.node.value);
-  if (fieldName.isDecimalLiteral()) return String(fieldName.node.value);
-  return '..';
-}

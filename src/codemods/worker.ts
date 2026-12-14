@@ -16,7 +16,7 @@ if (!isStringArray(codemodPaths)) throw new Error('Invalid worker data');
 
 // Load the specified codemod modules
 const codemods = codemodPaths.map((codemodPath) => {
-  let codemod = dynamicRequire.requireDefault<Codemod>(codemodPath, import.meta);
+  const codemod = dynamicRequire.requireDefault<Codemod>(codemodPath, import.meta);
   if (typeof codemod !== 'function') {
     throw new Error(`Invalid codemod path: ${JSON.stringify(codemodPath)}`);
   }
