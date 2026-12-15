@@ -57,12 +57,33 @@ try {
     `import { Grid } from '@my-org/grid';\nconst options = {};\nnew Grid(document.body, options);\noptions.api.sizeColumnsToFit();\n`,
   );
   writeFileSync(join(work, 'unchanged.js'), `console.log('nothing to migrate');\n`);
+  // Config files in the styles the docs show. Node runs them with their types removed.
+  const configBody =
+    `defineUserConfig({\n` +
+    `  matchGridImport: ({ importPath }: { importPath: string }): boolean => importPath === '@my-org/grid',\n` +
+    `})`;
+  writeFileSync(
+    join(work, 'user-config.mts'),
+    `import { defineUserConfig } from '@ag-grid-devtools/cli/user-config';\n` +
+      `export default ${configBody};\n`,
+  );
   writeFileSync(
     join(work, 'user-config.cts'),
-    `import type { UserConfig } from '@ag-grid-devtools/cli/user-config';\n` +
-      `const config: UserConfig = { matchGridImport: ({ importPath }) => importPath === '@my-org/grid' };\n` +
-      `module.exports = config;\n`,
+    `const { defineUserConfig } = require('@ag-grid-devtools/cli/user-config');\n` +
+      `module.exports = ${configBody};\n`,
   );
+  writeFileSync(
+    join(work, 'import-config.cts'),
+    `import { defineUserConfig } from '@ag-grid-devtools/cli/user-config';\n` +
+      `export default ${configBody};\n`,
+  );
+  const migrateWithConfig = (config, threads) =>
+    migrate(
+      '--list-changed-files',
+      `--num-threads=${threads}`,
+      `--config=${config}`,
+      'wrapped-grid.js',
+    );
 
   check('installs with no dependencies', () => {
     const installed = JSON.parse(run('npm', ['ls', '--all', '--json'])).dependencies;
@@ -79,16 +100,24 @@ try {
     const output = readFileSync(join(work, 'grid.js'), 'utf-8');
     if (!output.includes('createGrid')) throw new Error(`grid.js was not migrated:\n${output}`);
   });
-  check('a TypeScript --config file loads without tsx installed', () => {
-    expectEqual(
-      migrate(
-        '--list-changed-files',
-        '--num-threads=0',
-        '--config=user-config.cts',
-        'wrapped-grid.js',
-      ),
-      'wrapped-grid.js\n',
-    );
+  for (const threads of [0, 2]) {
+    const mode = threads ? 'in worker threads' : 'single-threaded';
+    check(`an .mts --config file using import loads, ${mode}`, () => {
+      expectEqual(migrateWithConfig('user-config.mts', threads), 'wrapped-grid.js\n');
+    });
+    check(`a .cts --config file using require loads, ${mode}`, () => {
+      expectEqual(migrateWithConfig('user-config.cts', threads), 'wrapped-grid.js\n');
+    });
+  }
+  check('a .cts --config file using import fails, saying to rename it to .mts', () => {
+    let output;
+    try {
+      migrateWithConfig('import-config.cts', 0);
+    } catch (error) {
+      output = `${error.stdout}${error.stderr}`;
+    }
+    if (!output?.includes('Rename it to .mts'))
+      throw new Error(`Expected an error saying to rename to .mts, got:\n${output}`);
   });
   check('Vue files with TypeScript parse with the bundled TypeScript compiler', () => {
     const fixture = join(root, 'src/test/e2e/vue-ts-parser');

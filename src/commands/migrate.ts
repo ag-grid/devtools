@@ -151,7 +151,8 @@ ${chartsArgumentOptions(' '.repeat(32))}
                               (implies --allow-dirty, and --charts=enterprise unless --charts is given)
     --list-changed-files      Output nothing except the paths of files that would be changed, one per line
                               (empty output means no changes are needed; implies --dry-run)
-    --config=<file.cjs>       Loads a .cjs or .cts configuration file to customize the codemod behavior.
+    --config=<file>           Loads a configuration file to customize the codemod behavior: a .cjs or .cts
+                              file using require(), or a .mjs or .mts file using import.
                               See https://ag-grid.com/javascript-data-grid/codemods/#configuration-file
 
   Additional arguments:
@@ -566,6 +567,17 @@ async function migrate(
   const codemodPaths = codemodVersions.map(({ codemodPath }) =>
     join(CODEMODS_FOLDER, codemodPath, 'codemod'),
   );
+
+  // Load the config file here first, so that a broken config fails with its own error rather than
+  // as a failure to process each file in the worker threads
+  try {
+    loadUserConfig(userConfigPath);
+  } catch (error) {
+    throw new CliError(
+      `Could not load the config file ${userConfigPath}: ${error instanceof Error ? error.message : error}`,
+      'See https://ag-grid.com/javascript-data-grid/codemods/#configuration-file',
+    );
+  }
 
   const results = await (isSingleThreaded
     ? (() => {

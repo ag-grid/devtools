@@ -43,5 +43,26 @@ function isFsErrorCode<T extends string>(error: unknown, code: T): error is Erro
 }
 
 export function loadUserConfig(userConfigPath: string | undefined): UserConfig | undefined {
-  return userConfigPath ? dynamicRequire.requireDefault(userConfigPath, import.meta) : undefined;
+  if (!userConfigPath) return undefined;
+  try {
+    return dynamicRequire.requireDefault(userConfigPath, import.meta);
+  } catch (error) {
+    if (userConfigPath.endsWith('.cts') && isModuleSyntaxError(error)) {
+      throw new Error(
+        `A .cts file is a CommonJS module, so it cannot use import or export statements. ` +
+          `Rename it to .mts to keep them, or use require() and module.exports.`,
+        { cause: error },
+      );
+    }
+    throw error;
+  }
+}
+
+/** Node runs TypeScript files with their types removed, so ES module syntax in a .cts file fails */
+function isModuleSyntaxError(error: unknown): boolean {
+  return (
+    error instanceof SyntaxError &&
+    (error.message.includes('Cannot use import statement outside a module') ||
+      error.message.includes("Unexpected token 'export'"))
+  );
 }

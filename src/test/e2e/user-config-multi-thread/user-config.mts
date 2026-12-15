@@ -1,6 +1,6 @@
-import { defineUserConfig } from '../../../../user-config';
+import { defineUserConfig } from '../../../../user-config.ts';
 
-module.exports = defineUserConfig({
+export default defineUserConfig({
   getCreateGridName() {
     return 'myCreateGrid';
   },

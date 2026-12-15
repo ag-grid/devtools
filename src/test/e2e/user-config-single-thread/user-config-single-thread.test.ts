@@ -15,7 +15,7 @@ test(
         '--num-threads=0',
         '--allow-untracked',
         '--from=30.0.0',
-        '--config=../user-config.cts',
+        '--config=../user-config.mts',
       ],
       env.cliOptions,
     );
