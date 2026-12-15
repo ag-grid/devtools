@@ -234,8 +234,9 @@ test(
   async () => {
     await env.init();
     const before = await env.loadTempSrc('file.js');
-    const { error } = await runMigrate(['--from=32'], undefined, null);
+    const { stderr, error } = await runMigrate(['--from=32'], undefined, null);
     expect(error?.message).toBe('Missing --charts argument');
+    expect(stderr).not.toContain('Running');
     expect(error?.info).toContain('33.0.0');
     expect(error?.info).toMatch(/--charts=none +I don't use chart features/);
     expect(error?.info).toMatch(/--charts=community +I use chart features, without/);

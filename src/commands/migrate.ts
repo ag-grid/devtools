@@ -524,6 +524,33 @@ async function migrate(
     return [];
   }
 
+  const chartsCodemod = codemodVersions.find((codemod) => codemod.requiresChartsArgument);
+  if (chartsCodemod) {
+    if (!charts) {
+      throw new CliArgsError(
+        'Missing --charts argument',
+        `The codemod for version ${chartsCodemod.version} needs to know whether you use AG Charts. Pass one of:\n\n${chartsArgumentOptions('  ')}`,
+      );
+    }
+    // Read by the codemods, both in this process and in worker threads (which inherit process.env)
+    process.env.AG_USING_CHARTS = charts;
+  }
+
+  const codemodPaths = codemodVersions.map(({ codemodPath }) =>
+    join(CODEMODS_FOLDER, codemodPath, 'codemod'),
+  );
+
+  // Load the config file here first, so that a broken config fails with its own error rather than
+  // as a failure to process each file in the worker threads
+  try {
+    loadUserConfig(userConfigPath);
+  } catch (error) {
+    throw new CliError(
+      `Could not load the config file ${userConfigPath}: ${error instanceof Error ? error.message : error}`,
+      'See https://ag-grid.com/javascript-data-grid/codemods/#configuration-file',
+    );
+  }
+
   log(
     stderr,
     [
@@ -551,33 +578,6 @@ async function migrate(
 
   // Process the tasks either in-process or via a worker pool
   const isSingleThreaded = numThreads === 0;
-
-  const chartsCodemod = codemodVersions.find((codemod) => codemod.requiresChartsArgument);
-  if (chartsCodemod) {
-    if (!charts) {
-      throw new CliArgsError(
-        'Missing --charts argument',
-        `The codemod for version ${chartsCodemod.version} needs to know whether you use AG Charts. Pass one of:\n\n${chartsArgumentOptions('  ')}`,
-      );
-    }
-    // Read by the codemods, both in this process and in worker threads (which inherit process.env)
-    process.env.AG_USING_CHARTS = charts;
-  }
-
-  const codemodPaths = codemodVersions.map(({ codemodPath }) =>
-    join(CODEMODS_FOLDER, codemodPath, 'codemod'),
-  );
-
-  // Load the config file here first, so that a broken config fails with its own error rather than
-  // as a failure to process each file in the worker threads
-  try {
-    loadUserConfig(userConfigPath);
-  } catch (error) {
-    throw new CliError(
-      `Could not load the config file ${userConfigPath}: ${error instanceof Error ? error.message : error}`,
-      'See https://ag-grid.com/javascript-data-grid/codemods/#configuration-file',
-    );
-  }
 
   const results = await (isSingleThreaded
     ? (() => {
