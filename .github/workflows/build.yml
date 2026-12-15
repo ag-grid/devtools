@@ -1,8 +1,12 @@
 name: Build release
 
-# Publishes the package when main has a version that is not yet on npm, so merging a pull request
-# that changes the version in package.json releases it. Every step can be re-run: publishing is
-# skipped if the version is already on npm, and the GitHub release if it already exists.
+# Releases the package when main has a version that is not yet on npm, so merging a pull request
+# that changes the version in package.json releases it, once a reviewer for the production
+# environment approves the publish job. Every step can be re-run: publishing is skipped if the
+# version is already on npm, and the GitHub release if it already exists.
+#
+# The build job installs dependencies and runs project code, so it has no npm publishing
+# permission. Only the publish job does, and it runs no dependency or project code.
 
 on:
   push:
@@ -32,18 +36,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: scripts/release-state.sh >> "$GITHUB_OUTPUT"
 
-  release:
+  build:
     needs: check
     if: >-
       github.ref == 'refs/heads/main' &&
       (needs.check.outputs.published == 'false' || needs.check.outputs.released == 'false')
     runs-on: ubuntu-latest
-    environment: production
-    permissions:
-      contents: read
-      id-token: write # npm trusted publishing and provenance
-    env:
-      VERSION: ${{ needs.check.outputs.version }}
     steps:
       - uses: actions/checkout@v7
 
@@ -51,10 +49,6 @@ jobs:
         with:
           node-version: 24.x
           cache: npm
-          registry-url: 'https://registry.npmjs.org'
-
-      # Trusted publishing needs npm 11.5.1 or later
-      - run: npm install -g npm@11
 
       - run: npm ci
 
@@ -66,6 +60,35 @@ jobs:
       - name: Check the packed package
         run: npm run test:pack
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing and provenance
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Node 24 includes npm 11.5.1 or later, which trusted publishing needs
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          registry-url: 'https://registry.npmjs.org'
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
       # Check again: when failed jobs are re-run, the check job's outputs are from the first run
       - name: Check whether the version is on npm and has a GitHub release
         id: state
@@ -73,9 +96,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: scripts/release-state.sh >> "$GITHUB_OUTPUT"
 
+      # Published from the checkout rather than a packed tarball, so that npm records the commit
+      # (gitHead) that the release step tags on a later run. No scripts run: nothing is installed
       - name: Publish to npm
         if: steps.state.outputs.published == 'false'
-        run: npm publish --provenance --access public
+        run: npm publish --ignore-scripts --provenance --access public
 
       - name: Authenticate with GitHub App
         if: steps.state.outputs.released == 'false'

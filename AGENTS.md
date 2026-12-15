@@ -65,4 +65,4 @@ Prettier formats everything, and ESLint (`eslint.config.mjs`) checks code. Don't
 
 ## Git and releases
 
-Branch from `main` and open a pull request to `main`. Pull requests need a review from a code owner (`.github/CODEOWNERS`) and passing checks. Merging a pull request that changes `version` in `package.json` publishes that version to npm and creates a GitHub release; see `DEVELOPER.md`.
+Branch from `main` and open a pull request to `main`. Pull requests need a review from a code owner (`.github/CODEOWNERS`) and passing checks. Merging a pull request that changes `version` in `package.json` publishes that version to npm and creates a GitHub release, once a reviewer of the `production` environment approves the publish; see `DEVELOPER.md`.
