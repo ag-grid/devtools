@@ -29,7 +29,8 @@ Run a single test file with `npx vitest run <path>`.
 - `src/codemod-task-utils/`, `src/worker-utils/`, `src/codemods/worker.ts`: running codemods over files on worker threads.
 - `src/types/`, `src/utils/`: shared types and utilities.
 - `src/test/`: test runners, and end-to-end tests of the CLI in `src/test/e2e/`.
-- `index.ts`, `ag-grid-devtools-cli.ts`, `user-config.ts`: the package entry points. Each has a `.mjs` wrapper for ES module importers.
+- `index.ts`, `ag-grid-devtools-cli.ts`: the package entry points. Each has a `.mjs` wrapper for ES module importers.
+- `user-config.ts`: the types for `--config` files, published as the types-only entry point `@ag-grid-devtools/cli/user-config`.
 - `scripts/test-pack.mjs`: the packed-package check.
 
 ## Packaging

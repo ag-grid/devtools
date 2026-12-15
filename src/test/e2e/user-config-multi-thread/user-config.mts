@@ -1,6 +1,6 @@
-import { defineUserConfig } from '../../../../user-config.ts';
+import type { UserConfig } from '../../../../user-config.ts';
 
-export default defineUserConfig({
+export default {
   getCreateGridName() {
     return 'myCreateGrid';
   },
@@ -15,4 +15,4 @@ export default defineUserConfig({
     }
     return agGridExportName === agGridExportName;
   },
-});
+} satisfies UserConfig;

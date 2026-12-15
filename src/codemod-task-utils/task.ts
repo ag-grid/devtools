@@ -6,6 +6,7 @@ import {
   type CodemodTaskResult,
   type TaskRunnerEnvironment,
 } from '../types';
+import { extname } from 'node:path';
 import { dynamicRequire } from '../utils';
 
 export function createCodemodTask(
@@ -47,22 +48,42 @@ export function loadUserConfig(userConfigPath: string | undefined): UserConfig |
   try {
     return dynamicRequire.requireDefault(userConfigPath, import.meta);
   } catch (error) {
-    if (userConfigPath.endsWith('.cts') && isModuleSyntaxError(error)) {
-      throw new Error(
-        `A .cts file is a CommonJS module, so it cannot use import or export statements. ` +
-          `Rename it to .mts to keep them, or use require() and module.exports.`,
-        { cause: error },
-      );
-    }
+    const hint = configErrorHint(userConfigPath, error);
+    if (hint) throw new Error(hint, { cause: error });
     throw error;
   }
 }
 
-/** Node runs TypeScript files with their types removed, so ES module syntax in a .cts file fails */
-function isModuleSyntaxError(error: unknown): boolean {
-  return (
+const MODULE_FORMS =
+  'Use import and export default in a .mjs or .mts file, or require() and module.exports in a .cjs or .cts file.';
+
+/** Explains the config file mistakes that Node reports with a generic error */
+function configErrorHint(userConfigPath: string, error: unknown): string | null {
+  if (!(error instanceof Error)) return null;
+  // The package has no values for a config file to import, and run with npx it isn't installed in
+  // the user's project, so an import of it fails as not found or not exported
+  if (error.message.includes('@ag-grid-devtools/cli')) {
+    return (
+      `A config file can only import types from @ag-grid-devtools/cli, as in ` +
+      `import type { UserConfig } from '@ag-grid-devtools/cli/user-config'. ` +
+      `Export a plain object.`
+    );
+  }
+  // Node runs TypeScript files with only their types removed, so the module syntax must match the extension
+  if (
+    /\.c[jt]s$/.test(userConfigPath) &&
     error instanceof SyntaxError &&
     (error.message.includes('Cannot use import statement outside a module') ||
       error.message.includes("Unexpected token 'export'"))
-  );
+  ) {
+    return `A ${extname(userConfigPath)} file is a CommonJS module, so it can't use import or export statements. ${MODULE_FORMS}`;
+  }
+  if (
+    /\.m[jt]s$/.test(userConfigPath) &&
+    error instanceof ReferenceError &&
+    /\b(module|exports|require) is not defined/.test(error.message)
+  ) {
+    return `A ${extname(userConfigPath)} file is an ES module, so it can't use require() or module.exports. ${MODULE_FORMS}`;
+  }
+  return null;
 }

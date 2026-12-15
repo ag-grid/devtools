@@ -35,6 +35,7 @@ export default defineConfig({
       entry: {
         index: resolve(import.meta.dirname, 'index.ts'),
         'ag-grid-devtools-cli': resolve(import.meta.dirname, 'ag-grid-devtools-cli.ts'),
+        // Types only: built so that its declarations are generated, and its empty .cjs isn't published
         'user-config': resolve(import.meta.dirname, 'user-config.ts'),
         'codemods/lib': resolve(import.meta.dirname, 'src/codemods/lib.ts'),
         'codemods/worker': resolve(import.meta.dirname, 'src/codemods/worker.ts'),
@@ -66,7 +67,6 @@ export default defineConfig({
       targets: [
         { src: 'index.mjs', dest: '.' },
         { src: 'ag-grid-devtools-cli.mjs', dest: '.' },
-        { src: 'user-config.mjs', dest: '.' },
       ],
     }),
   ],

@@ -1,4 +1,19 @@
-import type {
+/**
+ * Types for a `migrate --config` file. The package exports no values here: a config file run with
+ * npx can't load the CLI package, so it imports these types only.
+ *
+ * @example
+ *
+ * ```ts
+ * // my-migration-config.mts
+ * import type { UserConfig } from '@ag-grid-devtools/cli/user-config';
+ *
+ * export default {
+ *   matchGridImport: ({ importPath }) => importPath === '@my-org/my-grid',
+ * } satisfies UserConfig;
+ * ```
+ */
+export type {
   UserConfig,
   Framework,
   ImportType,
@@ -6,37 +21,3 @@ import type {
   MatchGridImportNameArgs,
   AgGridExportName,
 } from './src/types';
-
-export {
-  UserConfig,
-  Framework,
-  ImportType,
-  MatchGridImportArgs,
-  MatchGridImportNameArgs,
-  AgGridExportName,
-};
-
-/**
- *
- * Define a user configuration for the AG Grid CLI migrate command.
- *
- * @example
- *
- * my-user-config.cjs
- *
- * ```js
- * module.export = defineUserConfig({
- *  matchGridImport({ importPath }) {
- *   return importPath === '@my-org/my-grid';
- *  }
- * });
- *
- * ```sh
- * ag-grid-cli migrate --config=./my-user-config.cjs
- * ```
- *
- *
- * @param config - The user configuration to define.
- * @returns The user configuration.
- */
-export const defineUserConfig = (config: UserConfig): UserConfig => config;

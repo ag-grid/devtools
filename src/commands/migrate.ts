@@ -151,8 +151,9 @@ ${chartsArgumentOptions(' '.repeat(32))}
                               (implies --allow-dirty, and --charts=enterprise unless --charts is given)
     --list-changed-files      Output nothing except the paths of files that would be changed, one per line
                               (empty output means no changes are needed; implies --dry-run)
-    --config=<file>           Loads a configuration file to customize the codemod behavior: a .cjs or .cts
-                              file using require(), or a .mjs or .mts file using import.
+    --config=<file>           Loads a configuration file to customize the codemod behavior: a .mjs or .mts
+                              file using export default, or a .cjs or .cts file using module.exports.
+                              It can import types from @ag-grid-devtools/cli/user-config, but no values.
                               See https://ag-grid.com/javascript-data-grid/codemods/#configuration-file
 
   Additional arguments:
