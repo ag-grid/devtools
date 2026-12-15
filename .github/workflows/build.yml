@@ -1,7 +1,7 @@
 name: Build release
 
-# Releases the package when main has a version that is not yet on npm, so merging a pull request
-# that changes the version in package.json releases it, once a reviewer for the production
+# Releases the package when main has a version with no GitHub release yet, so merging a pull
+# request that changes the version in package.json releases it, once a reviewer for the production
 # environment approves the publish job. Every step can be re-run: publishing is skipped if the
 # version is already on npm, and the GitHub release if it already exists.
 #
@@ -25,12 +25,11 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.state.outputs.version }}
-      published: ${{ steps.state.outputs.published }}
       released: ${{ steps.state.outputs.released }}
     steps:
       - uses: actions/checkout@v7
 
-      - name: Check whether the version is on npm and has a GitHub release
+      - name: Check whether the version has a GitHub release, and if not whether it is on npm
         id: state
         env:
           GH_TOKEN: ${{ github.token }}
@@ -40,7 +39,7 @@ jobs:
     needs: check
     if: >-
       github.ref == 'refs/heads/main' &&
-      (needs.check.outputs.published == 'false' || needs.check.outputs.released == 'false')
+      needs.check.outputs.released == 'false'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -90,7 +89,7 @@ jobs:
           path: dist/
 
       # Check again: when failed jobs are re-run, the check job's outputs are from the first run
-      - name: Check whether the version is on npm and has a GitHub release
+      - name: Check whether the version has a GitHub release, and if not whether it is on npm
         id: state
         env:
           GH_TOKEN: ${{ github.token }}
