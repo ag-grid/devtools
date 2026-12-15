@@ -74,6 +74,9 @@ try {
     'value-import.mts':
       `import { UserConfig } from '@ag-grid-devtools/cli/user-config';\n` +
       `export default ${configObject};\n`,
+    // Errors that must be reported as they are
+    'missing-helper.mts': `import helper from './no-such-helper.mjs';\nexport default helper;\n`,
+    'missing-helper.cjs': `module.exports = require('./no-such-helper.cjs');\n`,
     'esm-syntax.cts': `${typesImport}export default ${configObject} satisfies UserConfig;\n`,
     'cjs-syntax.mts': `${typesImport}module.exports = ${configObject} satisfies UserConfig;\n`,
   };
@@ -94,14 +97,18 @@ try {
       ],
       project,
     );
-  const expectConfigError = (config, message) => {
-    let output;
+  // Runs migrate with a config that must fail, and returns its output
+  const configFailure = (config) => {
     try {
       migrateWithConfig(config, 0);
     } catch (error) {
-      output = `${error.stdout}${error.stderr}`;
+      return `${error.stdout}${error.stderr}`;
     }
-    if (!output?.includes(message))
+    throw new Error(`Expected --config=${config} to fail`);
+  };
+  const expectConfigError = (config, message) => {
+    const output = configFailure(config);
+    if (!output.includes(message))
       throw new Error(`Expected an error containing "${message}", got:\n${output}`);
   };
 
@@ -131,6 +138,19 @@ try {
   check('a --config file importing a value from the CLI fails, saying to import types only', () => {
     expectConfigError('value-import.mts', 'can only import types from @ag-grid-devtools/cli');
   });
+  for (const [config, missing] of [
+    ['missing-helper.mts', 'no-such-helper.mjs'],
+    ['missing-helper.cjs', 'no-such-helper.cjs'],
+    ['no-such-config.mts', 'no-such-config.mts'],
+  ]) {
+    check(`a --config file failing for another reason reports its own error: ${config}`, () => {
+      const output = configFailure(config);
+      if (!output.includes(`Cannot find module '`) || !output.includes(missing))
+        throw new Error(`Expected the error for the missing ${missing}, got:\n${output}`);
+      if (output.includes('can only import types'))
+        throw new Error(`Reported as an import of the CLI:\n${output}`);
+    });
+  }
   check('a .cts --config file using export fails, explaining the module forms', () => {
     expectConfigError('esm-syntax.cts', "is a CommonJS module, so it can't use import or export");
   });

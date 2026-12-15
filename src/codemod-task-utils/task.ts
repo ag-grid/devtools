@@ -60,9 +60,7 @@ const MODULE_FORMS =
 /** Explains the config file mistakes that Node reports with a generic error */
 function configErrorHint(userConfigPath: string, error: unknown): string | null {
   if (!(error instanceof Error)) return null;
-  // The package has no values for a config file to import, and run with npx it isn't installed in
-  // the user's project, so an import of it fails as not found or not exported
-  if (error.message.includes('@ag-grid-devtools/cli')) {
+  if (isCliImportError(error)) {
     return (
       `A config file can only import types from @ag-grid-devtools/cli, as in ` +
       `import type { UserConfig } from '@ag-grid-devtools/cli/user-config'. ` +
@@ -86,4 +84,24 @@ function configErrorHint(userConfigPath: string, error: unknown): string | null 
     return `A ${extname(userConfigPath)} file is an ES module, so it can't use require() or module.exports. ${MODULE_FORMS}`;
   }
   return null;
+}
+
+/**
+ * Whether the error is from importing @ag-grid-devtools/cli. The package has no values for a config
+ * file to import: in a project that installs it, the import fails as not exported, and run with npx,
+ * which installs it outside the project, as not found. Only the first line of the message is checked,
+ * because the require stack that follows can list the CLI's own files for any missing module.
+ */
+function isCliImportError(error: Error): boolean {
+  const code = (error as Error & { code?: string }).code;
+  const firstLine = error.message.split('\n', 1)[0];
+  switch (code) {
+    case 'ERR_MODULE_NOT_FOUND':
+    case 'MODULE_NOT_FOUND':
+      return /^Cannot find (package|module) '@ag-grid-devtools\/cli(\/[^']*)?'/.test(firstLine);
+    case 'ERR_PACKAGE_PATH_NOT_EXPORTED':
+      return /[\\/]node_modules[\\/]@ag-grid-devtools[\\/]cli[\\/]package\.json\b/.test(firstLine);
+    default:
+      return false;
+  }
 }
