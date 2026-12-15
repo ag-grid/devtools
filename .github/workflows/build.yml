@@ -20,38 +20,17 @@ jobs:
   check:
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.version.outputs.version }}
-      published: ${{ steps.npm.outputs.published }}
-      released: ${{ steps.release.outputs.released }}
+      version: ${{ steps.state.outputs.version }}
+      published: ${{ steps.state.outputs.published }}
+      released: ${{ steps.state.outputs.released }}
     steps:
       - uses: actions/checkout@v7
 
-      - name: Read the package version
-        id: version
-        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
-
-      - name: Check whether the version is on npm
-        id: npm
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          if npm view "@ag-grid-devtools/cli@$VERSION" version > /dev/null 2>&1; then
-            echo "published=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "published=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Check whether the GitHub release exists
-        id: release
+      - name: Check whether the version is on npm and has a GitHub release
+        id: state
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          if gh release view "$VERSION" > /dev/null 2>&1; then
-            echo "released=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "released=false" >> "$GITHUB_OUTPUT"
-          fi
+        run: scripts/release-state.sh >> "$GITHUB_OUTPUT"
 
   release:
     needs: check
@@ -87,12 +66,19 @@ jobs:
       - name: Check the packed package
         run: npm run test:pack
 
+      # Check again: when failed jobs are re-run, the check job's outputs are from the first run
+      - name: Check whether the version is on npm and has a GitHub release
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/release-state.sh >> "$GITHUB_OUTPUT"
+
       - name: Publish to npm
-        if: needs.check.outputs.published == 'false'
+        if: steps.state.outputs.published == 'false'
         run: npm publish --provenance --access public
 
       - name: Authenticate with GitHub App
-        if: needs.check.outputs.released == 'false'
+        if: steps.state.outputs.released == 'false'
         uses: actions/create-github-app-token@v3
         id: app-token
         with:
@@ -100,7 +86,7 @@ jobs:
           private-key: ${{ secrets.DEPLOYMENT_APP_PRIVATE_KEY }}
 
       - name: Create the GitHub release
-        if: needs.check.outputs.released == 'false'
+        if: steps.state.outputs.released == 'false'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
