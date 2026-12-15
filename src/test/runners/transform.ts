@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from 'node:util';
 import { createRequire } from 'node:module';
 import { withErrorPrefix } from '../error';
 import { loadExampleScenarios, type ExampleVitestHelpers } from './example';
@@ -102,7 +103,8 @@ export function loadAstTransformExampleScenarios<O extends object = object>(
 
 function stripSyntaxErrorLineNumbers(error: Error): Error {
   if (error.name !== 'SyntaxError') return error;
-  const message = error.message
+  // Babel colours code frames when the environment supports colour, as CI does
+  const message = stripVTControlCharacters(error.message)
     // Strip leading line number from active line
     .replaceAll(/^> +\d+ \|(.*)(?:\n +\| ( *\^*$))?/gm, '\n> |$1\n  | $2')
     // Remove surrounding source lines
