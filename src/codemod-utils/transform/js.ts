@@ -1,0 +1,112 @@
+import {
+  type AstCliContext,
+  type AstNode,
+  type AstTransform,
+  type AstTransformContext,
+  type AstTransformResult,
+  type AstTransformWithOptions,
+  type NodePath,
+  type ParserOptions,
+} from '../../ast';
+import { partition } from '../../utils';
+
+import { type AstTransformOptions } from '../types';
+import {
+  applyBabelTransform,
+  type BabelTransformJsOptions,
+  type BabelTransformJsxOptions,
+} from '../babelHelpers';
+
+export function transformJsScriptFile(
+  source: string,
+  transforms: Array<AstTransform<AstCliContext> | AstTransformWithOptions<AstCliContext>>,
+  options: AstTransformOptions & BabelTransformJsOptions & BabelTransformJsxOptions,
+): AstTransformResult {
+  return transformJsFile(source, transforms, {
+    ...options,
+    sourceType: 'script',
+  });
+}
+
+export function transformJsModuleFile(
+  source: string,
+  transforms: Array<AstTransform<AstCliContext> | AstTransformWithOptions<AstCliContext>>,
+  options: AstTransformOptions & BabelTransformJsOptions & BabelTransformJsxOptions,
+): AstTransformResult {
+  return transformJsFile(source, transforms, {
+    ...options,
+    sourceType: 'module',
+  });
+}
+
+export function transformJsUnknownFile(
+  source: string,
+  transforms: Array<AstTransform<AstCliContext> | AstTransformWithOptions<AstCliContext>>,
+  options: AstTransformOptions & BabelTransformJsOptions & BabelTransformJsxOptions,
+): AstTransformResult {
+  return transformJsFile(source, transforms, {
+    ...options,
+    // Determine whether module/script based on file contents
+    sourceType: 'unambiguous',
+  });
+}
+
+function transformJsFile(
+  source: string,
+  transforms: Array<AstTransform<AstCliContext> | AstTransformWithOptions<AstCliContext>>,
+  options: AstTransformOptions &
+    BabelTransformJsOptions &
+    BabelTransformJsxOptions &
+    Required<Pick<ParserOptions, 'sourceType'>>,
+): AstTransformResult {
+  const { filename, fs, userConfig } = options;
+  // Transform the AST
+  const uniqueErrors = new Map<string, { fatal: boolean; error: SyntaxError }>();
+  const transformContext: AstTransformContext<AstCliContext> = {
+    filename,
+    opts: {
+      warn(node, message) {
+        const error = createSourceCodeError(node, message);
+        uniqueErrors.set(error.message, { error, fatal: false });
+      },
+      fail(node, message) {
+        const error = createSourceCodeError(node, message);
+        uniqueErrors.set(error.message, { error, fatal: true });
+      },
+      fs,
+      userConfig,
+    },
+  };
+  const plugins = transforms.map((plugin): AstTransformWithOptions<AstCliContext> => {
+    const { opts } = transformContext;
+    if (Array.isArray(plugin)) {
+      const [pluginFn, pluginOptions] = plugin;
+      return [pluginFn, { ...opts, ...pluginOptions }];
+    } else {
+      return [plugin, opts];
+    }
+  });
+  const transformedSource = applyBabelTransform(source, plugins, options);
+  // If there were no modifications to the AST, return a null result
+  if (!transformedSource && uniqueErrors.size === 0) {
+    return { source: null, errors: [], warnings: [] };
+  }
+  const [errors, warnings] = partition(Array.from(uniqueErrors.values()), (error) => error.fatal);
+  return {
+    source: transformedSource === source ? null : transformedSource,
+    errors: errors.map(({ error }) => error),
+    warnings: warnings.map(({ error }) => error),
+  };
+}
+
+function createSourceCodeError(node: NodePath<AstNode> | Error | null, message: string): Error {
+  if (!node) {
+    return new SyntaxError(message);
+  }
+
+  if ('hub' in node) {
+    return node.buildCodeFrameError(message);
+  }
+
+  return node;
+}

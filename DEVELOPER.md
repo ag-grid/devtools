@@ -1,91 +1,32 @@
-# Developer Guide
+# Developer guide
 
-## Package scripts
+See [AGENTS.md](./AGENTS.md) for the commands, the layout of the code and how to add a codemod. This guide covers the development and release process.
 
-This workspace contains the following top-level npm scripts:
+## Development
 
-- `ci`: Run tests across the the whole repository and build all public packages
-- `lint`: Lint the source code across the whole repository
-- `test`: Run tests across the whole repository (or use `test:watch` to enable watch mode)
-- `verify`: Lint and run tests across the whole repository
-- `coverage`: Generate a test coverage report across the whole repository
-- `build`: Build all public packages
-- `clean`: Clean all build artifacts
-- `version`: Retrieve the public package version (according to the source code within the repository)
-- `publish`: Publish all public packages to npm
+1. Branch from `main`.
+2. Make the change, with tests. `npm run verify` must pass.
+3. Open a pull request to `main`. CI runs the same checks on Node 22 and 24, then builds the package and checks the packed package.
+4. A code owner reviews and approves the pull request, and it is merged.
 
-## Common tasks
+## Releasing
 
-### Adding dependencies
+Merging to `main` publishes the version in `package.json` if that version is not on npm yet. To release, include a version bump in a pull request, or raise one that only bumps the version. The CLI's version is a release label only: which codemods run depends on the `--from` and `--to` AG Grid versions, not on the CLI version.
 
-This repository uses pnpm's [Workspaces](https://pnpm.io/workspace) feature to manage internal dependencies between packages.
+When the release workflow (`.github/workflows/build.yml`) sees a new version on `main`, it:
 
-To add dependencies within a package, use one of the following methods:
+1. Runs the checks, builds the package and checks the packed package.
+2. Waits for a reviewer of the `production` environment to approve the publish job.
+3. Publishes it to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers) and provenance. No npm token is stored in the repository. Only the publish job can publish, and it installs nothing and runs no project code, so no dependency can publish with its permission.
+4. Creates a tag and a GitHub release for the version, with generated release notes. The tag goes on the commit npm recorded the version as published from.
 
-- Edit the relevant package's `package.json`, then run `pnpm install` anywhere within the repository
-- `cd` into the relevant package, then run `pnpm add <dependency>` to install the dependency
-- run `pnpm add --filter <package> <dependency>`  anywhere within the repository
+Each step is skipped if it has already been done, so a failed release can be re-run from the Actions tab. If a release failed after publishing, wait about 10 minutes before re-running it: npm can take that long to show a new version, and until it does, the re-run tries to publish again and fails.
 
-See `pnpm add --help` and the [pnpm workspaces documentation](https://pnpm.io/workspace) for more details.
+## Repository settings
 
-### Supporting new AG Grid versions
+These are configured on GitHub rather than in the repository:
 
-The `migrate` command accepts any AG Grid version as its `--to` target. It runs every codemod newer than the `--from` version, up to and including the `--to` version; if there are none, no changes are needed. When `--to` is omitted there is no upper bound, and every codemod newer than `--from` runs.
-
-This means a new AG Grid release only needs a new `packages/cli/src/codemods/versions/X.Y.0` folder, and a new CLI release, if it has transforms to apply. The CLI's own package version is a release label only and does not affect its behaviour.
-
-## Code style
-
-This workspace uses Prettier for code formatting, with rules enforced via ESLint.
-
-## Workflow
-
-This project uses Github pull requests (PRs) for merging code, and Github Actions for continuous integration (CI).
-
-### Git branch strategy
-
-This repository contains the following long-lived branches:
-
-- `main`: Branch containing the most recently published version
-- `develop`: Stable development branch containing the upcoming 'next' release
-
-Points to note:
-
-- Branch protection rules and CI tests are in place for both these branches to prevent accidentally committing broken code changes
-- Features not yet ready for release remain on short-lived feature branches until they are ready to be merged into the `develop` branch
-- Packages are automatically published by CI whenever a PR is successfully merged into the `main` branch
-
-### Development workflow
-
-Changes are committed to the repository as follows:
-
-1. Create a new feature branch from the current `develop` branch, named with the relevant prefix:
-    - `feature/...` - Branch contains new features
-    - `fix/...` - Branch contains bugfixes
-    - `docs/...` - Branch contains documentation updates
-    - `chore/...` - Branch contains routine admin tasks
-    > _Note that a `wip/...` prefix indicates a branch that is not intended to be merged_
-2. Commit code changes to the feature branch
-3. Rebase on the latest `develop` branch to incorporate upstream changes
-4. Raise a PR that targets `develop` as its base branch
-5. Wait for CI tests to pass
-6. Merge the PR using the 'rebase' merge strategy
-
-### Releasing
-
-When the contents of the `develop` branch are ready to be released, follow these steps to publish a new version: 
-
-1. Ensure that `@ag-grid-devtools/cli` package version has been incremented in the `develop` branch:
-    ```
-    git diff origin/main..origin/develop -- ./packages/cli/package.json |
-      grep '"version": ".*"' && echo "Ready to publish" || echo "Version already published"
-    ```
-2. Raise a new PR that merges `develop` into `main`
-3. Wait for CI tests to pass
-4. Merge the PR using the 'merge commit' merge strategy
-
-This will cause CI to perform the following actions:
-
-- Build and publish all public packages
-- Tag the repository with the current package version
-- Create a Github 'Release' page linked to the release commit
+- `main` is the default branch, and is protected: it requires a pull request, an approval from a code owner and the `verify (22.x)` and `verify (24.x)` checks to pass.
+- The `production` environment has required reviewers, who approve each publish, and only allows deployments from `main`.
+- The npm package's trusted publisher is the `build.yml` workflow of `ag-grid/ag-grid-devtools-cli`, in the `production` environment.
+- The release workflow uses a GitHub App (`DEPLOYMENT_APP_PRIVATE_KEY` secret) to create releases and tags.

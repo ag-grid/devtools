@@ -1,3 +1,0 @@
-/src/plugins/*/__fixtures__/scenarios
-/dist/
-/vitest.config.mts.timestamp-*.mjs

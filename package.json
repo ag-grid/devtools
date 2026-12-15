@@ -1,54 +1,135 @@
 {
-  "private": true,
+  "name": "@ag-grid-devtools/cli",
+  "version": "100.0.0",
+  "license": "MIT",
+  "description": "AG Grid developer toolkit",
   "author": "AG Grid <info@ag-grid.com>",
+  "homepage": "https://www.ag-grid.com/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ag-grid/devtools.git"
+    "url": "https://github.com/ag-grid/ag-grid-devtools-cli.git"
   },
+  "bugs": {
+    "url": "https://github.com/ag-grid/ag-grid-devtools-cli/issues"
+  },
+  "type": "module",
   "engines": {
-    "node": ">=18",
-    "pnpm": ">=9.4.0"
+    "node": ">=22.18"
+  },
+  "files": [
+    "dist",
+    "!dist/user-config.cjs"
+  ],
+  "main": "./dist/index.cjs",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "ag-grid-devtools-cli": "./dist/ag-grid-devtools-cli.cjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.mjs"
+    },
+    "./index": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.mjs"
+    },
+    "./index.js": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.mjs"
+    },
+    "./index.mjs": "./dist/index.mjs",
+    "./index.cjs": "./dist/index.cjs",
+    "./user-config": {
+      "types": "./dist/user-config.d.ts"
+    },
+    "./user-config.js": {
+      "types": "./dist/user-config.d.ts"
+    },
+    "./ag-grid-devtools-cli": {
+      "types": "./dist/ag-grid-devtools-cli.d.ts",
+      "import": "./dist/ag-grid-devtools-cli.mjs",
+      "require": "./dist/ag-grid-devtools-cli.cjs",
+      "default": "./dist/ag-grid-devtools-cli.mjs"
+    },
+    "./ag-grid-devtools-cli.js": {
+      "types": "./dist/ag-grid-devtools-cli.d.ts",
+      "import": "./dist/ag-grid-devtools-cli.mjs",
+      "require": "./dist/ag-grid-devtools-cli.cjs",
+      "default": "./dist/ag-grid-devtools-cli.mjs"
+    },
+    "./ag-grid-devtools-cli.cjs": "./dist/ag-grid-devtools-cli.cjs",
+    "./ag-grid-devtools-cli.mjs": "./dist/ag-grid-devtools-cli.mjs",
+    "./package.json": "./package.json"
   },
   "scripts": {
-    "ci": "pnpm run verify && pnpm run build",
-    "build": "pnpm run --filter @ag-grid-devtools/cli build",
-    "build:lib": "pnpm run --recursive --parallel build:lib && pnpm run build:docs && pnpm run coverage",
-    "build:docs": "typedoc",
-    "verify": "pnpm run /^\\(lint\\|test\\)$/",
-    "eslint:fix": " pnpm run --recursive --parallel lint:eslint --fix",
-    "lint": "pnpm run /^lint:.*/ && pnpm run --recursive --parallel lint",
-    "lint:eslint": "eslint --ext js,cjs,mjs,ts .",
-    "lint:typescript": "tsc --noEmit && pnpm run --recursive --parallel lint:typescript",
+    "build": "vite build",
     "test": "vitest run",
-    "test:watch": "vitest watch",
+    "test:watch": "vitest",
     "coverage": "vitest run --coverage",
-    "coverage:report": "vitest run --coverage --config ./report.vitest.config.mts",
-    "clean": "rm -rf docs coverages packages/*/dist",
-    "version": "pnpm --filter @ag-grid-devtools/cli exec -- pnpm run --silent version",
-    "publish": "pnpm run --filter @ag-grid-devtools/cli publish"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm test",
+    "test:pack": "node scripts/test-pack.mjs"
   },
   "devDependencies": {
-    "@babel/core": "7.23.2",
-    "@babel/generator": "7.23.0",
-    "@babel/parser": "7.23.0",
-    "@babel/template": "7.22.15",
-    "@babel/traverse": "7.23.2",
-    "@babel/types": "7.23.0",
-    "@types/glob": "^8.1.0",
-    "@types/estree": "^1.0.6",
-    "@types/hast": "^3.0.4",
-    "@types/minimatch": "^5.1.2",
-    "@types/mdast": "^4.0.4",
-    "@types/node": "22.7.3",
-    "@types/unist": "^3.0.3",
-    "glob": "11.0.0",
-    "prettier": "3.3.3",
-    "typedoc": "^0.26.7",
-    "typescript": "5.5.4",
-    "tsx": "4.19.1",
-    "vite": "5.4.4",
-    "vitest": "1.6.0",
-    "@vitest/coverage-v8": "1.6.0",
-    "eslint-plugin-vitest": "0.4.1"
+    "@angular-eslint/bundled-angular-compiler": "^19.8.1",
+    "@angular-eslint/template-parser": "^19.8.1",
+    "@angular/compiler": "^19.2.15",
+    "@babel/core": "^7.29.0",
+    "@babel/generator": "^7.29.0",
+    "@babel/parser": "^7.29.0",
+    "@babel/template": "^7.29.0",
+    "@babel/traverse": "^7.29.0",
+    "@babel/types": "^7.29.0",
+    "@eslint/js": "^10.0.1",
+    "@microsoft/api-extractor": "^7.61.0",
+    "@types/app-module-path": "^2.2.2",
+    "@types/babel__core": "^7.20.5",
+    "@types/babel__generator": "^7.6.8",
+    "@types/babel__template": "^7.4.4",
+    "@types/babel__traverse": "^7.20.6",
+    "@types/graceful-fs": "4.1.9",
+    "@types/jscodeshift": "^17.3.0",
+    "@types/node": "^22.19.0",
+    "@types/semver": "^7.7.1",
+    "@typescript-eslint/parser": "^8.76.0",
+    "@typescript-eslint/types": "^8.76.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/eslint-plugin": "^1.6.28",
+    "app-module-path": "^2.2.0",
+    "diff": "^9.0.0",
+    "eslint": "^10.17.0",
+    "glob": "^15.0.5",
+    "globals": "^17.15.0",
+    "graceful-fs": "^4.2.12",
+    "ignore": "^7.0.17",
+    "jscodeshift": "^17.4.1",
+    "memfs": "^4.80.1",
+    "prettier": "^3.10.3",
+    "recast": "^0.23.11",
+    "rollup-plugin-preserve-shebang": "1.0.1",
+    "semver": "^7.8.6",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^7.3.0",
+    "vite-plugin-dts": "^5.1.2",
+    "vite-plugin-static-copy": "^4.1.1",
+    "vitest": "^5.1.2",
+    "vue-eslint-parser": "^9.4.3"
+  },
+  "overrides": {
+    "@angular-eslint/template-parser": {
+      "eslint": "$eslint"
+    }
   }
 }

@@ -1,8 +1,8 @@
 .DS_Store
-/node_modules/
-/packages/*/node_modules/
-/packages/*/vitest.config.mts.timestamp-*.mjs
-/coverage/
-/docs/
-**/_temp/**/*
 .idea
+/node_modules/
+/dist/
+/coverage/
+/vite.config.mts.timestamp-*.mjs
+/vitest.config.mts.timestamp-*.mjs
+_temp

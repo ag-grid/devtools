@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+_temp
+__fixtures__
+package-lock.json
+src/codemod-utils/eventKeys.ts
+src/test/e2e/*/input-files
+src/test/e2e/*/expected

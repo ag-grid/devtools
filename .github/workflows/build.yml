@@ -1,77 +1,130 @@
 name: Build release
 
+# Releases the package when main has a version with no GitHub release yet, so merging a pull
+# request that changes the version in package.json releases it, once a reviewer for the production
+# environment approves the publish job. Every step can be re-run: publishing is skipped if the
+# version is already on npm, and the GitHub release if it already exists.
+#
+# The build job installs dependencies and runs project code, so it has no npm publishing
+# permission. Only the publish job does, and it runs no dependency or project code.
+
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 env:
-  CI: true
   DEPLOYMENT_APP_ID: 957224
 
 permissions:
-  id-token: write  # Required for OIDC
   contents: read
 
 jobs:
-  release:
-    permissions:
-      contents: write
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.state.outputs.version }}
+      released: ${{ steps.state.outputs.released }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check whether the version has a GitHub release, and if not whether it is on npm
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/release-state.sh >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      needs.check.outputs.released == 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck, lint, format check and test
+        run: npm run verify
+
+      - run: npm run build
+
+      - name: Check the packed package
+        run: npm run test:pack
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: [check, build]
     runs-on: ubuntu-latest
     environment: production
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing and provenance
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
     steps:
+      - uses: actions/checkout@v7
+
+      # Node 24 includes npm 11.5.1 or later, which trusted publishing needs
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          registry-url: 'https://registry.npmjs.org'
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
+      # Check again: when failed jobs are re-run, the check job's outputs are from the first run
+      - name: Check whether the version has a GitHub release, and if not whether it is on npm
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/release-state.sh >> "$GITHUB_OUTPUT"
+
+      # Published from the checkout rather than a packed tarball, so that npm records the commit
+      # (gitHead) that the release step tags on a later run. No scripts run: nothing is installed
+      - name: Publish to npm
+        if: steps.state.outputs.published == 'false'
+        run: npm publish --ignore-scripts --provenance --access public
+
       - name: Authenticate with GitHub App
-        uses: actions/create-github-app-token@v1
+        if: steps.state.outputs.released == 'false'
+        uses: actions/create-github-app-token@v3
         id: app-token
         with:
           app-id: ${{ env.DEPLOYMENT_APP_ID }}
           private-key: ${{ secrets.DEPLOYMENT_APP_PRIVATE_KEY }}
 
-      - name: Checkout
-        id: checkout
-        uses: actions/checkout@v4
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          fetch-depth: 1 # shallow copy
-
-      - name: Fetch Refs
-        run: |
-          git fetch origin --depth 1 ${{ github.ref_name }}
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: package.json
-          registry-url: 'https://registry.npmjs.org'
-
-      # Ensure npm 11.5.1 or later is installed - required for OIDC
-      - name: Update npm
-        run: npm install -g npm@latest
-
-      - name: Build release artifact
-        run: |
-          cd packages/cli
-          npm run build
-
-      - name: Get package version
-        id: version
-        run: |
-          cd packages/cli
-          echo "VERSION=$(npm run --silent version)" >> $GITHUB_OUTPUT
-
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@latest
+      - name: Create the GitHub release
+        if: steps.state.outputs.released == 'false'
         env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
-        with:
-          commitish: ${{ github.sha }}
-          tag_name: ${{ steps.version.outputs.VERSION }}
-          release_name: ${{ steps.version.outputs.VERSION }}
-          draft: false
-          prerelease: false
-
-      - name: Publish package
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PUBLISHED: ${{ steps.state.outputs.published }}
+          PUBLISHED_COMMIT: ${{ steps.state.outputs.published_commit }}
+        # If an earlier run published the version, tag the commit it was published from, which
+        # npm records, rather than this run's commit: main may have moved on since
         run: |
-          cd packages/cli
-          npm run publish
+          if [ "$PUBLISHED" = true ]; then
+            if [ -z "$PUBLISHED_COMMIT" ]; then
+              echo "npm has no gitHead for $VERSION, so the commit to tag is unknown" >&2
+              exit 1
+            fi
+            target=$PUBLISHED_COMMIT
+          else
+            target=$GITHUB_SHA
+          fi
+          gh release create "$VERSION" --target "$target" --title "$VERSION" --generate-notes

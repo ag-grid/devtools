@@ -1,51 +1,27 @@
-# AG Grid Developer Tools
+# @ag-grid-devtools/cli
 
-This repository contains a selection of developer tools related to [AG Grid](https://github.com/ag-grid/ag-grid) development.
+> _AG Grid developer toolkit_
 
-See also [codemods](https://www.ag-grid.com/react-data-grid/codemods/) in AG Grid documentation.
+The AG Grid developer toolkit is distributed as a command-line tool that assists with tasks such as migrating a codebase to a newer version of AG Grid.
 
-## Repository layout
+## Requirements
 
-This repository is organised as a monorepo containing various packages.
+Node.js 22.18 or later.
 
-The following packages contain user-facing tools:
+## Usage
 
-- [`cli`](./packages/cli/): AG Grid developer toolkit
-- [`codemods`](./packages/codemods/): AG Grid codemods (bundled with the AG Grid developer toolkit)
-
-The following packages contain internal library helpers:
-
-- [`ast`](./packages/ast/): AST transformation tools
-- [`codemod-utils`](./packages/codemod-utils/): Codemod utility helpers
-- [`codemod-task-utils`](./packages/codemod-task-utils/): Codemod task runner helpers
-- [`systemjs-plugin`](./packages/systemjs-plugin/): SystemJS plugin for TypeScript/JSX/CSS source files
-- [`test-utils`](./packages/test-utils/): Automated testing helpers
-- [`worker-utils`](./packages/worker-utils/): Worker utility helpers
-- [`types`](./packages/types/): Shared type definitions
-
-The following packages contain configuration shared across multiple internal packages:
-
-- [`build-config`](./packages/build-config/): Build tool configuration
-- [`build-tools`](./packages/build-tools/): Custom build tools
-
-## Developing
-
-### Installation
-
-This repository uses [pnpm](https://pnpm.io/) to manage its dependencies. This can be installed via the Node.js built-in [corepack](https://nodejs.org/api/corepack.html) system as follows:
+Run the following command to list available commands:
 
 ```
-corepack enable
-corepack prepare pnpm@latest --activate
+npx @ag-grid-devtools/cli@latest --help
 ```
 
-Once installed, run the following command to install the project dependencies:
+> _Note that it is recommended to run the latest version of the developer toolkit, e.g._ `@ag-grid-devtools/cli@latest` as this will contain all previous migrations as well as the latest bug fixes.
 
-```
-pnpm install
-```
+### Available commands
 
-### Contributing
+The CLI tool contains the following commands:
 
-See the [Developer Guide](./DEVELOPER.md) for more details.
+- `migrate`: Migrate an existing codebase to use a newer version of AG grid
 
+See the command-line help for more details or the [AG Grid Docs](https://ag-grid.com/javascript-data-grid/codemods/).
