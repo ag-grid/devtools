@@ -6,8 +6,8 @@ const AppComponent = {
       <ag-grid-vue
         :columnDefs="columnDefs"
         :rowData="rowData"
-        :enterNavigatesVertically
-        :enterNavigatesVerticallyAfterEdit
+        :enterNavigatesVertically="enterMovesDown"
+        :enterNavigatesVerticallyAfterEdit="enterMovesDownAfterEdit"
         @grid-ready="onGridReady"
       ></ag-grid-vue>
     </div>

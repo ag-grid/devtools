@@ -674,6 +674,9 @@ function printVueDirectiveNode(
     templateSource.slice(existingNode.key.range[1], existingNode.value.range[0]).includes('=')
       ? existingNode.value
       : null;
+  // A renamed shorthand needs its value written out, or it would bind a variable with the new name
+  const isShorthand = existingNode.value != null && existingValue == null;
+  const printValue = hasValueUpdate || (hasKeyUpdate && isShorthand);
   return mergeSourceChunks([
     ...(hasKeyUpdate
       ? [
@@ -695,7 +698,7 @@ function printVueDirectiveNode(
             },
           },
         ]),
-    ...(hasValueUpdate
+    ...(printValue
       ? existingValue && updatedNode.value
         ? [
             {
