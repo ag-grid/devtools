@@ -89,4 +89,18 @@ jobs:
         if: steps.state.outputs.released == 'false'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
+          PUBLISHED: ${{ steps.state.outputs.published }}
+          PUBLISHED_COMMIT: ${{ steps.state.outputs.published_commit }}
+        # If an earlier run published the version, tag the commit it was published from, which
+        # npm records, rather than this run's commit: main may have moved on since
+        run: |
+          if [ "$PUBLISHED" = true ]; then
+            if [ -z "$PUBLISHED_COMMIT" ]; then
+              echo "npm has no gitHead for $VERSION, so the commit to tag is unknown" >&2
+              exit 1
+            fi
+            target=$PUBLISHED_COMMIT
+          else
+            target=$GITHUB_SHA
+          fi
+          gh release create "$VERSION" --target "$target" --title "$VERSION" --generate-notes

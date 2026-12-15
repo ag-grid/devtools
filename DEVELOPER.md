@@ -17,7 +17,7 @@ When the release workflow (`.github/workflows/build.yml`) sees a new version on 
 
 1. Runs the checks and builds the package.
 2. Publishes it to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers) and provenance. No npm token is stored in the repository.
-3. Creates a tag and a GitHub release for the version, with generated release notes.
+3. Creates a tag and a GitHub release for the version, with generated release notes. The tag goes on the commit npm recorded the version as published from.
 
 Each step is skipped if it has already been done, so a failed release can be re-run from the Actions tab.
 
